@@ -19,16 +19,6 @@
     executable: /bin/bash
   environment: "{{ agent_tool_env }}"
 
-- name: Install hunkdiff
-  ansible.builtin.include_tasks:
-    file: "{{ playbook_dir }}/tasks/curl_installer.yml"
-  vars:
-    installer:
-      name: hunkdiff
-      pin: "{{ hunkdiff_pin }}"
-      check: hunk --version
-      cmd: npm install -g "hunkdiff@{{ hunkdiff_pin }}"
-
 - name: Install pnpm
   ansible.builtin.include_tasks:
     file: "{{ playbook_dir }}/tasks/curl_installer.yml"
@@ -52,13 +42,16 @@
       check: "{{ home }}/.bun/bin/bun --version"
       cmd: curl -fsSL https://bun.sh/install | bash -s "bun-v{{ bun_pin }}"
 
-# Cloudflare Workers / Agents deploys (`wrangler login` or CLOUDFLARE_API_TOKEN).
-- name: Install wrangler
+# Cloudflare's CLI (succeeds wrangler). Projects still on wrangler.jsonc/toml
+# should use their own devDependency: `pnpm exec wrangler`.
+- name: Install cf
   ansible.builtin.include_tasks:
     file: "{{ playbook_dir }}/tasks/curl_installer.yml"
   vars:
     installer:
-      name: wrangler
-      pin: "{{ wrangler_pin }}"
-      check: wrangler --version
-      cmd: npm install -g "wrangler@{{ wrangler_pin }}"
+      name: cf
+      pin: "{{ cf_pin }}"
+      check: cf --version
+      environment:
+        CF_SEND_TELEMETRY: "false"
+      cmd: npm install -g "cf@{{ cf_pin }}"

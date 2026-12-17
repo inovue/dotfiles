@@ -12,19 +12,6 @@
         curl -fsSL "https://github.com/jesseduffield/lazygit/releases/download/v{{ lazygit_version }}/lazygit_{{ lazygit_version }}_{{ lazygit_arch }}.tar.gz" \
           | tar -xz -C /usr/local/bin lazygit
 
-- name: Install glab (GitLab CLI)
-  ansible.builtin.include_tasks:
-    file: "{{ playbook_dir }}/tasks/curl_installer.yml"
-  vars:
-    installer:
-      name: glab
-      pin: "{{ glab_version }}"
-      become: true
-      check: /usr/local/bin/glab --version
-      cmd: |
-        curl -fsSL "https://gitlab.com/api/v4/projects/gitlab-org%2Fcli/packages/generic/glab/{{ glab_version }}/glab_{{ glab_version }}_{{ glab_arch }}.tar.gz" \
-          | tar -xz -C /usr/local/bin --strip-components=1 bin/glab
-
 - name: Install bws (Bitwarden Secrets Manager CLI)
   ansible.builtin.include_tasks:
     file: "{{ playbook_dir }}/tasks/curl_installer.yml"
@@ -56,6 +43,21 @@
           "https://github.com/ast-grep/ast-grep/releases/download/{{ ast_grep_version }}/app-{{ gnu_triple }}.zip"
         unzip -q -o "$tmp/sg.zip" ast-grep -d "$tmp"
         install -m 0755 "$tmp/ast-grep" "{{ home }}/.local/bin/ast-grep"
+
+# mikefarah/yq; apt's `yq` is an unrelated Python tool with different syntax.
+- name: Install yq
+  ansible.builtin.include_tasks:
+    file: "{{ playbook_dir }}/tasks/curl_installer.yml"
+  vars:
+    installer:
+      name: yq
+      pin: "{{ yq_version }}"
+      check: "{{ home }}/.local/bin/yq --version"
+      cmd: |
+        tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+        curl -fsSL -o "$tmp/yq" \
+          "https://github.com/mikefarah/yq/releases/download/v{{ yq_version }}/yq_linux_{{ go_arch }}"
+        install -m 0755 "$tmp/yq" "{{ home }}/.local/bin/yq"
 
 - name: Ensure apt keyrings directory exists
   become: true
@@ -92,20 +94,6 @@
     state: present
     update_cache: true
     dpkg_options: force-confdef,force-confold
-    lock_timeout: 120
-
-- name: Install glow (official GitHub .deb)
-  become: true
-  ansible.builtin.apt:
-    deb: "https://github.com/charmbracelet/glow/releases/download/v{{ glow_version }}/glow_{{ glow_version }}_{{ glow_deb_arch }}.deb"
-    state: present
-    lock_timeout: 120
-
-- name: Install trzsz (official GitHub .deb)
-  become: true
-  ansible.builtin.apt:
-    deb: "https://github.com/trzsz/trzsz-go/releases/download/v{{ trzsz_version }}/trzsz_{{ trzsz_version }}_linux_{{ trzsz_deb_arch }}.deb"
-    state: present
     lock_timeout: 120
 
 - name: Install pinned CLI tools
@@ -153,12 +141,14 @@
         else
           curl -fsSL https://genmedia.sh/install | bash
         fi
-    - name: terminal-browser
-      pin: "{{ terminal_browser_pin }}"
-      check: "{{ home }}/.local/bin/terminal-browser --version"
-      environment:
-        TERMINAL_BROWSER_SKIP_SETUP: "1"
-      cmd: curl -fsSL "https://terminal-browser.sh/install/v/v{{ terminal_browser_pin }}" | bash
+    - name: runpodctl
+      pin: "{{ runpodctl_pin }}"
+      check: "{{ home }}/.local/bin/runpodctl --version"
+      cmd: |
+        tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+        curl -fsSL -o "$tmp/runpodctl" \
+          "https://github.com/runpod/runpodctl/releases/download/v{{ runpodctl_pin }}/runpodctl-linux-{{ go_arch }}"
+        install -m 0755 "$tmp/runpodctl" "{{ home }}/.local/bin/runpodctl"
   loop_control:
     loop_var: installer
     label: "{{ installer.name }}"
@@ -193,33 +183,15 @@
     installer:
       name: agent-browser
       pin: "{{ agent_browser_pin }}"
-      check: agent-browser --version
+      # Also require Chrome and the skill, so a half-finished install is retried.
+      check: >-
+        agent-browser --version
+        && test -f "{{ home }}/.claude/skills/agent-browser/SKILL.md"
+        && compgen -G "{{ home }}/.agent-browser/browsers/chrome-*" >/dev/null
       environment:
         AGENT_BROWSER_PIN: "{{ agent_browser_pin }}"
       cmd: bash "{{ dotfiles_root }}/scripts/setup_agent_browser.sh"
   tags: [agent-browser]
-
-- name: Install herdr-hunk-diff plugin
-  ansible.builtin.include_tasks:
-    file: "{{ playbook_dir }}/tasks/curl_installer.yml"
-  vars:
-    installer:
-      name: herdr-hunkdiff
-      pin: "{{ herdr_hunkdiff_pin }}"
-      cmd: herdr plugin install jhochenbaum/herdr-hunk-diff -y
-  tags: [herdr]
-
-- name: Install herdr terminal-browser plugin
-  ansible.builtin.include_tasks:
-    file: "{{ playbook_dir }}/tasks/curl_installer.yml"
-  vars:
-    installer:
-      name: herdr-terminal-browser
-      pin: "{{ terminal_browser_pin }}"
-      environment:
-        TERMINAL_BROWSER_SKIP_SETUP: "1"
-      cmd: herdr plugin install zenbu-labs/terminal-browser/herdr-plugin --ref "v{{ terminal_browser_pin }}" -y
-  tags: [herdr, terminal-browser]
 
 - name: Install Modal CLI
   ansible.builtin.include_tasks:
@@ -232,38 +204,3 @@
       cmd: |
         uv python install 3.12
         uv tool install --force --python 3.12 "modal=={{ modal_pin }}"
-
-# Slack CLI: release tarball holds a single static binary (bin/slack).
-- name: Install Slack CLI
-  ansible.builtin.include_tasks:
-    file: "{{ playbook_dir }}/tasks/curl_installer.yml"
-  vars:
-    installer:
-      name: slack-cli
-      pin: "{{ slack_cli_pin }}"
-      check: "{{ home }}/.local/bin/slack --version"
-      cmd: |
-        tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
-        curl -fsSL -o "$tmp/slack.tgz" \
-          "https://downloads.slack-edge.com/slack-cli/slack_cli_{{ slack_cli_pin }}_linux_{{ slack_cli_arch }}.tar.gz"
-        tar -xzf "$tmp/slack.tgz" -C "$tmp" bin/slack
-        install -m 0755 "$tmp/bin/slack" "{{ home }}/.local/bin/slack"
-
-# Google Cloud CLI: versioned tarball, no rc/PATH edits (symlinked into ~/.local/bin).
-- name: Install Google Cloud CLI
-  ansible.builtin.include_tasks:
-    file: "{{ playbook_dir }}/tasks/curl_installer.yml"
-  vars:
-    installer:
-      name: gcloud
-      pin: "{{ gcloud_pin }}"
-      check: "{{ home }}/.local/bin/gcloud --version"
-      cmd: |
-        tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
-        curl -fsSL -o "$tmp/gcloud.tgz" \
-          "https://dl.google.com/dl/cloudsdk/channels/rapid/downloads/google-cloud-cli-{{ gcloud_pin }}-linux-{{ gcloud_arch }}.tar.gz"
-        rm -rf "{{ home }}/.local/share/google-cloud-sdk"
-        tar -xzf "$tmp/gcloud.tgz" -C "{{ home }}/.local/share"
-        "{{ home }}/.local/share/google-cloud-sdk/install.sh" --quiet \
-          --usage-reporting=false --path-update=false --command-completion=false --rc-path=/dev/null
-        ln -sfn "{{ home }}/.local/share/google-cloud-sdk/bin/gcloud" "{{ home }}/.local/bin/gcloud"

@@ -1,10 +1,10 @@
 onboarding = false
 # Docs: https://herdr.dev/docs/configuration/
 # Prefix-free: https://herdr.dev/ja/docs/keyboard/#プレフィックスなしで運用する
-# hunk-diff / terminal-browser: see docs/herdr.md
+# Key map: docs/herdr.md
 #
 # Ctrl+Alt = daily (VS Code metaphors): B sidebar, , settings, P goto, G git,
-# I browser, \ split, W close pane, N new tab, Z zoom, S keybindings help.
+# \ split, W close pane, N new tab, Z zoom, S keybindings help.
 # hjkl = pane focus. Rarer / Shift actions → prefix (ctrl+b).
 
 [theme]
@@ -77,76 +77,7 @@ resize_pane_up = "ctrl+alt+shift+up"
 resize_pane_right = "ctrl+alt+shift+right"
 toggle_sidebar = ["prefix+b", "ctrl+alt+b"]
 
-# =============================================================================
-# Plugins (Ctrl+Alt = daily; prefix = secondary)
-# =============================================================================
-
-[[keys.command]]
-key = "ctrl+alt+m"
-type = "plugin_action"
-command = "jhochenbaum.hunkdiff.review"
-description = "hunk: review changes"
-
-[[keys.command]]
-key = "ctrl+alt+u"
-type = "plugin_action"
-command = "jhochenbaum.hunkdiff.send-review"
-description = "hunk: send review to agent"
-
-[[keys.command]]
-key = "prefix+alt+n"
-type = "plugin_action"
-command = "jhochenbaum.hunkdiff.next-comment"
-description = "hunk: next review comment"
-
-[[keys.command]]
-key = "prefix+alt+p"
-type = "plugin_action"
-command = "jhochenbaum.hunkdiff.prev-comment"
-description = "hunk: previous review comment"
-
-[[keys.command]]
-key = "prefix+shift+c"
-type = "plugin_action"
-command = "jhochenbaum.hunkdiff.review:commit"
-description = "hunk: review the last commit"
-
-[[keys.command]]
-key = "prefix+shift+a"
-type = "plugin_action"
-command = "jhochenbaum.hunkdiff.review:staged"
-description = "hunk: review staged changes"
-
-[[keys.command]]
-key = "prefix+alt+b"
-type = "plugin_action"
-command = "jhochenbaum.hunkdiff.review:branch"
-description = "hunk: review branch vs base"
-
-[[keys.command]]
-key = "prefix+alt+u"
-type = "plugin_action"
-command = "jhochenbaum.hunkdiff.review:stash"
-description = "hunk: review latest stash"
-
-[[keys.command]]
-key = "prefix+alt+y"
-type = "plugin_action"
-command = "jhochenbaum.hunkdiff.reload"
-description = "hunk: reload open review"
-
-[[keys.command]]
-key = "prefix+alt+x"
-type = "plugin_action"
-command = "jhochenbaum.hunkdiff.close-review"
-description = "hunk: close review pane"
-
-[[keys.command]]
-key = "ctrl+alt+i"
-type = "plugin_action"
-command = "zenbu-labs.terminal-browser.open-split"
-description = "terminal-browser: open right split"
-
+# --- popups ---
 [[keys.command]]
 key = "ctrl+alt+g"
 type = "popup"

@@ -16,6 +16,13 @@ path=(
 )
 export PATH
 
+# Ubuntu's /etc/zsh/zshrc would run compinit before plugins extend fpath;
+# sheldon runs it at the right point instead (plugins.toml).
+skip_global_compinit=1
+
+export CF_SEND_TELEMETRY=false
+export RUNPOD_NO_UPDATE_CHECK=1   # version is pinned in the playbook
+
 # Secrets are NOT exported here — only the path to the bws token (not secret).
 # bws-aware tools (with-secrets, the bws shim, fal-skills) read it on demand;
 # others get just the keys they need via `with-secrets KEY -- cmd` (docs/bws.md).

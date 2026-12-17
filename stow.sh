@@ -70,7 +70,7 @@ clear_conflicts() {
   done < <(find "$root" \( -type f -o -type l \) -print0)
 }
 
-# --no-folding: link files only so apps writing siblings (e.g. hunk state.json)
+# --no-folding: link files only so apps writing siblings (e.g. herdr state)
 # land under $HOME, not inside the stow package tree.
 STOW_ARGS=(--dir "$STOW_DIR" --target "$TARGET" --no-folding)
 case "$MODE" in

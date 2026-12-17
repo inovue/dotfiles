@@ -9,12 +9,29 @@ fi
 # ----------------------------------------
 # Coding agents stop here: Claude Code (CLAUDECODE) or anything exporting
 # INOVUE_AGENT_SHELL=1.
-# They get plain POSIX tools — no `cd`→zoxide fuzzy jumps, no eza icons,
+# They get plain POSIX tools — no `cd`→zoxide fuzzy jumps,
 # no prompt/plugin startup cost in their shell snapshots.
 # ----------------------------------------
 if [[ -n "${CLAUDECODE:-}${INOVUE_AGENT_SHELL:-}" ]]; then
   return 0
 fi
+
+# ----------------------------------------
+# History (zsh saves nothing unless HISTFILE/SAVEHIST are set)
+# ----------------------------------------
+HISTFILE="$HOME/.zsh_history"
+HISTSIZE=100000
+SAVEHIST=100000
+setopt share_history hist_ignore_all_dups hist_reduce_blanks
+setopt hist_ignore_space   # a leading space keeps a command out of history
+
+# Best effort: lines that look like they carry a credential stay in this
+# session (up-arrow works) but are never written to HISTFILE.
+zshaddhistory() {
+  emulate -L zsh
+  [[ "${1:l}" =~ '(token|secret|passw(or)?d|api_?key|access_?key|_key)[a-z0-9_]*=|--(token|password|api-key|secret)[= ]|bearer ' ]] && return 2
+  return 0
+}
 
 # ----------------------------------------
 # Modern CLI Aliases (interactive humans only)
@@ -28,12 +45,9 @@ if command -v fdfind >/dev/null 2>&1; then
   alias fd="fdfind"
 fi
 
-if command -v eza >/dev/null 2>&1; then
-  alias ls="eza --icons=auto"
-  alias ll="eza -lh --icons=auto --git"
-  alias la="eza -la --icons=auto --git"
-  alias lt="eza --tree --level=2 --icons=auto"
-fi
+alias ls="ls --color=auto"
+alias ll="ls -lh"
+alias la="ls -lAh"
 
 if command -v lazygit >/dev/null 2>&1; then
   alias lg="lazygit"
@@ -58,8 +72,8 @@ if command -v uv >/dev/null 2>&1; then
   eval "$(uv generate-shell-completion zsh)"
 fi
 
+# Ctrl+R history, Ctrl+T files, Alt+C cd. Tab completion is fzf-tab (sheldon).
 [ -f /usr/share/doc/fzf/examples/key-bindings.zsh ] && source /usr/share/doc/fzf/examples/key-bindings.zsh
-[ -f /usr/share/doc/fzf/examples/completion.zsh ] && source /usr/share/doc/fzf/examples/completion.zsh
 
 # bun shell completions (installed by ansible node role → ~/.bun)
 [ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"

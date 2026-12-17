@@ -20,7 +20,7 @@
 1. **Projects** → `inovue-local-dev` を作成
 2. **Machine accounts** → `inovue-workstation` を作成
 3. `inovue-workstation` に `inovue-local-dev` へのアクセス権（読み取り）を付与
-4. シークレットを `inovue-local-dev` に登録（例: `FAL_KEY` — genmedia 用）
+4. シークレットを `inovue-local-dev` に登録（例: `FAL_KEY` — fal 用、`RUNPOD_API_KEY` — Runpod 用）
 
 **将来の拡張例**
 
@@ -125,6 +125,7 @@ with-secrets --check FAL_KEY
 | 経路 | 渡るもの | 用途 |
 |------|----------|------|
 | shim `genmedia` | `FAL_KEY` のみ | そのまま `genmedia ...` |
+| shim `runpodctl` | `RUNPOD_API_KEY` のみ | そのまま `runpodctl ...`（`runpodctl doctor` で鍵を保存しない） |
 | shim `bws` | トークン（その `bws` プロセスだけ） | 人間が `bws secret list` 等をそのまま打てる |
 | `with-secrets KEY[,KEY] -- cmd` | 指定した鍵のみ（トークンは渡さない） | それ以外のツール・スクリプト |
 | fal-skills（falkit ≥ 1.2.0） | 自分で `BWS_ACCESS_TOKEN_FILE` を読む | Claude / どのシェルからでも設定不要で動く |
@@ -147,8 +148,6 @@ exec with-secrets FOO_API_KEY -- foo "$@"
 
 - 自作ツールで bws を使うときも `BWS_ACCESS_TOKEN_FILE` を読む（`BWS_ACCESS_TOKEN` を export させない）。
 - Claude Code は `managed/claude-settings.json` で `Read/Edit(~/.config/inovue/**)` と `bws secret|run|project` を deny。
-
-> **`genmedia setup` は非推奨** — ローカルに `FAL_KEY` を平文保存するため。
 
 #### 何を守り、何を守らないか
 

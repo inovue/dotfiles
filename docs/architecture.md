@@ -18,10 +18,10 @@ Ubuntu CLI only. Procedures → [setup-stow.md](setup-stow.md).
 
 | Role | Tags | Notes |
 | --- | --- | --- |
-| base | `base`, `apt` | CLI + web dev apt packages, terminal-browser runtime libs |
+| base | `base`, `apt` | CLI + web dev apt packages, Chrome runtime libs (agent-browser) |
 | shell | `shell` | zsh login shell, starship, zoxide, sheldon |
-| node | `node` | fnm + Node LTS, pnpm, bun, hunkdiff |
-| tools | `tools`, `herdr`, `terminal-browser`, `agent-browser` | everything else |
+| node | `node` | fnm + Node LTS, pnpm, bun, cf |
+| tools | `tools`, `herdr`, `agent-browser` | everything else |
 | git | `git` | identity only (from `-e` vars or `gh api user`) |
 | docker | `docker` (opt-in, tagged `never`) | docker.io + compose v2 |
 | dotfiles | `dotfiles`, `stow`, `claude` | `stow.sh restow` + managed JSON merge |
@@ -30,9 +30,12 @@ Ubuntu CLI only. Procedures → [setup-stow.md](setup-stow.md).
 
 - **Exact**: each installer has a `check` command; setup (re)installs when the reported version ≠ pin, then verifies. Installers run under `set -euo pipefail`.
 - **Bootstrap**: tools that update themselves (claude, herdr, flyctl) are installed only when missing; setup never downgrades them.
-- Stamps in `~/.config/inovue/tool-pins/` remain only for things without a version command (herdr plugins).
+- Tools without a version command can omit `check`; a stamp in `~/.config/inovue/tool-pins/` is used instead (none at present).
+- Supported architectures: x86_64 and aarch64 (OCI A1). A new release-archive tool needs an asset for both.
 
 ## Shell model
 
 - `.zshenv` (every zsh): PATH only — secret shims first, then `~/.local/bin`, fnm default Node, etc. No secrets.
-- `.zshrc`: fnm, then **returns early for coding agents** (`CLAUDECODE`, `INOVUE_AGENT_SHELL`). Humans get aliases, zoxide `cd`, starship, sheldon, fzf.
+- `.zshrc`: fnm, then **returns early for coding agents** (`CLAUDECODE`, `INOVUE_AGENT_SHELL`). Humans get history, aliases, zoxide `cd`, starship, sheldon, fzf.
+- History goes to `~/.zsh_history`; commands with a leading space, or that look like they carry a credential, are not written.
+- `compinit` runs from sheldon's `plugins.toml`, after zsh-completions and before fzf-tab.

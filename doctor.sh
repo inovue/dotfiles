@@ -38,18 +38,15 @@ check_version uv uv_pin uv --version
 check_version pnpm pnpm_pin pnpm --version
 check_version bun bun_pin bun --version
 check_version lazygit lazygit_version lazygit --version
-check_version glab glab_version glab --version
 check_version bws bws_version /usr/local/bin/bws --version
 check_version ast-grep ast_grep_version ast-grep --version
+check_version yq yq_version yq --version
 check_version rtk rtk_pin rtk --version
+check_version cf cf_pin cf --version
 check_version genmedia genmedia_pin "$HOME/.genmedia/bin/genmedia" --version
-check_version terminal-browser terminal_browser_pin terminal-browser --version
+check_version runpodctl runpodctl_pin "$HOME/.local/bin/runpodctl" --version
 check_version agent-browser agent_browser_pin agent-browser --version
-check_version hunk hunkdiff_pin hunk --version
 check_version modal modal_pin modal --version
-check_version wrangler wrangler_pin wrangler --version
-check_version slack-cli slack_cli_pin slack --version
-check_version gcloud gcloud_pin gcloud --version
 check_version gh-workspace gh_workspace_pin cat "$HOME/.local/share/gh/extensions/gh-workspace/manifest.yml"
 
 echo "== self-updating tools (present?)"
@@ -77,7 +74,7 @@ elif [[ -f "$token_file" ]]; then
 else
   warn "bws not configured (./setup.sh --bws-send-url ...)"
 fi
-for s in genmedia bws; do
+for s in bws genmedia runpodctl; do
   [[ "$(command -v "$s")" == "$HOME/.local/share/inovue/shims/$s" ]] \
     && ok "$s resolves to secret shim" || ng "$s does not resolve to shim (PATH order?)"
 done
@@ -98,9 +95,7 @@ grep -q 'rtk hook claude' "$HOME/.claude/settings.json" 2>/dev/null && ok "Claud
 
 echo "== tool auth (warn only; --login walks through the missing ones)"
 # check_auth name "login cmd" url check_cmd...   (check exit 0 = logged in; output discarded)
-auth_probe() { # `timeout` cannot run shell functions
-  if [[ "$(type -t "$1")" == function ]]; then "$@" >/dev/null 2>&1; else timeout 30 "$@" >/dev/null 2>&1; fi
-}
+auth_probe() { timeout 30 "$@" >/dev/null 2>&1; }
 check_auth() {
   local name="$1" login="$2" url="$3" a
   shift 3
@@ -113,14 +108,9 @@ check_auth() {
   $login || true
   if auth_probe "$@"; then ok "$name logged in"; else warn "$name still not logged in"; fi
 }
-slack_logged_in() { command -v slack >/dev/null && ! slack auth list 2>&1 | grep -qi 'not logged in'; }
-gcloud_logged_in() { [[ -n "$(gcloud auth list --format='value(account)' 2>/dev/null)" ]]; }
 check_auth gh "gh auth login" https://github.com/login/device gh auth status
 check_auth fly "flyctl auth login" https://fly.io/app/sign-in flyctl auth whoami
 check_auth modal "modal token new" https://modal.com/settings/tokens modal token info
-check_auth wrangler "wrangler login" https://dash.cloudflare.com/login wrangler whoami
-check_auth slack "slack login" https://slack.com/signin slack_logged_in
-check_auth gcloud "gcloud auth login --no-launch-browser" https://console.cloud.google.com gcloud_logged_in
 
 echo "== git"
 email="$(git config --global --get user.email || true)"

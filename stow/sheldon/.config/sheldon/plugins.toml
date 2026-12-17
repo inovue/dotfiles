@@ -1,7 +1,15 @@
+# Order matters: completions -> compinit -> fzf-tab -> widget-wrapping plugins.
 shell = "zsh"
 
 [plugins.zsh-completions]
 github = "zsh-users/zsh-completions"
+
+[plugins.compinit]
+inline = "autoload -Uz compinit && compinit"
+
+[plugins.fzf-tab]
+github = "Aloxaf/fzf-tab"
+tag = "v1.3.0"
 
 [plugins.zsh-autosuggestions]
 github = "zsh-users/zsh-autosuggestions"

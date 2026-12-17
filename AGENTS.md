@@ -30,4 +30,4 @@ Verify anything with `./doctor.sh`. CI runs shellcheck + ansible syntax (`.githu
 | Layout, roles, pin policy | [docs/architecture.md](docs/architecture.md) |
 | `setup.sh`, tags, stow packages | [docs/setup-stow.md](docs/setup-stow.md) |
 | Secrets (bws token file, with-secrets, shims, key tiers) | [docs/bws.md](docs/bws.md) |
-| herdr, hunk, terminal-browser keys | [docs/herdr.md](docs/herdr.md) |
+| herdr keys | [docs/herdr.md](docs/herdr.md) |

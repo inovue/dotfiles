@@ -25,7 +25,9 @@ export DISABLE_TELEMETRY="${DISABLE_TELEMETRY:-1}"
 
 FORCE=0
 CFT_META_URL="${CFT_META_URL:-https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions-with-downloads.json}"
-SKILL_STUB="${HOME}/.agents/skills/agent-browser/SKILL.md"
+# Where Claude Code reads it. The skills CLI copies here directly for a single agent;
+# older versions symlinked it to ~/.agents/skills (-f follows that too).
+SKILL_STUB="${HOME}/.claude/skills/agent-browser/SKILL.md"
 
 log() { echo "==> $*"; }
 warn() { echo "warning: $*" >&2; }
@@ -179,7 +181,7 @@ install_chrome() {
   esac
 }
 
-# Thin discovery stub → ~/.agents/skills/agent-browser (and agent symlinks).
+# Thin discovery stub → ~/.claude/skills/agent-browser.
 # Runtime instructions stay in the CLI: `agent-browser skills get core`.
 install_skill() {
   local agents=(claude-code)

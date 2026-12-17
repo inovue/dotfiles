@@ -24,7 +24,6 @@
       - zsh
       - git
       - curl
-      - wget
       - tar
       - gzip
       - unzip
@@ -32,20 +31,17 @@
       - jq
       - stow
       - ffmpeg
+      - imagemagick  # v7 (`magick`) on 26.04, v6 (`convert`) on 24.04
       - bat
       - ripgrep
       - fd-find
       - fzf
-      - btop
       - git-delta
-      - eza
       - libatomic1
-      - libvips-tools
-      # web dev: DB clients + shell lint
+      # web dev: DB client + shell lint
       - sqlite3
-      - postgresql-client
       - shellcheck
-      # terminal-browser (Electron / kitty graphics) runtime
+      # agent-browser (Chrome for Testing) runtime
       - fonts-liberation
       - fonts-noto-cjk
       - fonts-noto-color-emoji

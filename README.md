@@ -2,7 +2,7 @@
 
 Ubuntu 向けのターミナル中心 web 開発環境（Claude Code 主体）。Ansible でプロビジョニング、GNU Stow で設定リンク、シークレットは Bitwarden SM から必要な鍵だけ注入。
 
-> 対象: Ubuntu 24.04 / 26.04。  
+> 対象: Ubuntu 24.04 / 26.04（x86_64 / aarch64、OCI A1 を含む）。  
 > **Agents:** [AGENTS.md](AGENTS.md) · Doc index: [docs/README.md](docs/README.md)
 
 ## セットアップ
@@ -31,15 +31,14 @@ Git の identity は `gh auth login` 後に `./setup.sh --tags git` で GitHub �
 | ツール | アクション |
 | --- | --- |
 | GitHub / Fly / Modal | `gh auth login`（→ `./setup.sh --tags git`）/ `fly auth login` / `modal token new` |
-| Cloudflare / Slack / GCP | `wrangler login` / `slack login` / `gcloud auth login` |
 | Bitwarden SM | [docs/bws.md](docs/bws.md) |
-| genmedia / その他 API キー | SM に登録 → `genmedia` はそのまま、他は `with-secrets KEY -- cmd` |
+| API キー | SM に登録 → `with-secrets KEY -- cmd` |
 
 ## トラブルシューティング
 
 | 症状 | 先に見る場所 |
 | --- | --- |
 | apt / become / Stow 衝突 / ピン更新 | [docs/setup-stow.md](docs/setup-stow.md) |
-| herdr / hunk キー | [docs/herdr.md](docs/herdr.md) |
+| herdr キー | [docs/herdr.md](docs/herdr.md) |
 
 個人用 dotfiles。自由に fork してよい。
