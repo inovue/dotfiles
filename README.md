@@ -12,7 +12,7 @@ exec zsh
 ./doctor.sh
 ```
 
-その後のログイン: `gh auth login`（→ `./setup.sh git`）、`fly auth login`、`cf auth login`、`modal token new`、`claude`。`./doctor.sh --login` で順に案内される。
+その後のログイン: `gh auth login`、`fly auth login`、`cf auth login`、`modal token new`、`claude`。`./doctor.sh --login` で順に案内される。
 
 ## フォルダ
 

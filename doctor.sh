@@ -111,7 +111,7 @@ check_auth modal "modal token new" https://modal.com/settings/tokens modal token
 echo "== git"
 email="$(git config --global --get user.email || true)"
 if [[ -z "$email" || "$email" == "$(id -un)@users.noreply.github.com" ]]; then
-  ng "git user.email is a placeholder ($email) — gh auth login && ./setup.sh git"
+  ng "git user.email is a placeholder ($email) — ./setup.sh git"
 else
   ok "git identity: $(git config --global --get user.name) <$email>"
 fi

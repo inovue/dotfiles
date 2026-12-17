@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Git identity (machine-local ~/.gitconfig) and the gh-workspace extension.
-# Override with GIT_NAME / GIT_EMAIL; otherwise taken from the GitHub account.
+# Asks on the first setup and on `./setup.sh git`. Without a terminal, set
+# GIT_NAME and GIT_EMAIL.
 set -euo pipefail
 GH_WORKSPACE_VERSION=0.1.3
 
@@ -10,19 +11,57 @@ if ! grep -qsF "$GH_WORKSPACE_VERSION" "$manifest"; then
   gh extension install inovue/gh-workspace --pin "v$GH_WORKSPACE_VERSION"
 fi
 
+# GitHub's private address is <id>+<login>@users.noreply.github.com. Without the
+# id it can belong to someone else, so names that are not a personal account
+# (cloud images log in as `ubuntu`, which is an organization) are refused.
+noreply_email() { # login -> address, or fail unless it is a personal account
+  local id
+  [[ "$1" =~ ^[A-Za-z0-9-]{1,39}$ ]] || return 1
+  id="$(curl -fsS --max-time 10 "https://api.github.com/users/$1" 2>/dev/null | jq -er 'select(.type == "User").id')" || return 1
+  echo "$id+$1@users.noreply.github.com"
+}
+ask() { # prompt, default -> REPLY
+  read -rp "$1${2:+ [$2]}: " REPLY
+  REPLY="${REPLY:-$2}"
+}
+
 name="$(git config --global --get user.name || true)"
 email="$(git config --global --get user.email || true)"
+# Placeholder that older versions of this repo wrote.
+if [[ "$email" == "$(id -un)@users.noreply.github.com" ]]; then name="" email=""; fi
+
 if [[ -n "${GIT_NAME:-}${GIT_EMAIL:-}" ]]; then
   name="${GIT_NAME:-$name}" email="${GIT_EMAIL:-$email}"
-elif [[ -z "$name" || -z "$email" ]]; then
-  if account="$(gh api user --jq '[.name // .login, "\(.id)+\(.login)@users.noreply.github.com"] | @tsv' 2>/dev/null)"; then
-    IFS=$'\t' read -r gh_name gh_email <<<"$account"
-    name="${name:-$gh_name}" email="${email:-$gh_email}"
-  else
-    echo "git identity not set. Run: gh auth login && ./setup.sh git"
-    exit 0
+elif [[ -n "$name" && -n "$email" && -z "${SETUP_STEP_REQUESTED:-}" ]]; then
+  : # keep what is there during a full setup
+elif [[ -t 0 ]]; then
+  if [[ -z "$email" ]]; then
+    login="$(gh api user --jq .login 2>/dev/null)" || login="$(id -un)"
+    while true; do
+      ask "GitHub username" "$login"
+      login="$REPLY"
+      if email="$(noreply_email "$login")"; then break; fi
+      email=""
+      echo "  '$login' is not a personal GitHub account (or GitHub is unreachable)"
+      ask "  try another username? (y/n)" y
+      [[ "$REPLY" == [Yy]* ]] || break
+    done
+    name="${name:-$login}"
   fi
+  ask "Commit name" "$name"
+  name="$REPLY"
+  while true; do
+    ask "Commit email" "$email"
+    [[ "$REPLY" =~ ^[^[:space:]@]+@[^[:space:]@]+$ ]] && break
+    echo "  not an email address"
+  done
+  email="$REPLY"
 fi
-[[ -z "$name" ]] || git config --global user.name "$name"
-[[ -z "$email" ]] || git config --global user.email "$email"
-echo "git identity: $name <$email>"
+
+if [[ -z "$name" || -z "$email" ]]; then
+  echo "git identity not set; later: ./setup.sh git"
+  exit 0
+fi
+git config --global user.name "$name"
+git config --global user.email "$email"
+echo "git identity: $name <$email>   (change: ./setup.sh git)"

@@ -33,4 +33,8 @@ sudo のパスワードは必要になったときに端末で聞かれる。
 
 ## git の名前とメール
 
-`gh auth login` の後に `./setup.sh git`。明示する場合は `GIT_NAME="..." GIT_EMAIL="..." ./setup.sh git`。
+初回の `./setup.sh` で聞かれる。候補は GitHub のユーザー名（`gh` にログイン済みならそのアカウント、なければ PC のユーザー名）と、そこから作る匿名アドレス `<番号>+<ユーザー名>@users.noreply.github.com`。Enter で決定、入力すれば変更できる。
+
+- 後から変える: `./setup.sh git`
+- 端末なし: `GIT_NAME="..." GIT_EMAIL="..." ./setup.sh git`
+- PC のユーザー名が GitHub と違うとき（OCI の `ubuntu` など）は、必ず自分の GitHub ユーザー名を入力する。番号のないアドレスや他人の名前では、他人のコミットとして表示される。

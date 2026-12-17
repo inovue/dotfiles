@@ -17,7 +17,7 @@ Usage: ./setup.sh [step...]     (no arguments: every step, in this order)
   claude         Claude Code
   agent-browser  Chrome and the Claude skill for agent-browser
   genmedia       fal.ai CLI
-  git            git identity from GitHub, gh-workspace (needs `gh auth login`)
+  git            git name and private email (asks), gh-workspace
   secrets        Bitwarden Secrets Manager token (hidden prompt)
 
   cleanup        list leftovers of removed tools; add --apply to remove them
@@ -37,7 +37,10 @@ esac
 export MISE_GLOBAL_CONFIG_FILE="$ROOT/home/.config/mise/config.toml"
 export PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:$PATH"
 
-[[ $# -gt 0 ]] && STEPS=("$@")
+if [[ $# -gt 0 ]]; then
+  STEPS=("$@")
+  export SETUP_STEP_REQUESTED=1 # lets a step ask again instead of keeping settings
+fi
 for step in "${STEPS[@]}"; do
   [[ "$step" =~ ^[a-z-]+$ && -f "$ROOT/setup.d/$step.sh" ]] || { echo "error: unknown step: $step" >&2; usage >&2; exit 1; }
 done
