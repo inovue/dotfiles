@@ -1,6 +1,7 @@
-# Tools available everywhere. To upgrade: change a version, then ./setup.sh mise
+# Tools available everywhere. To upgrade: change a version, then ./setup.sh mise && mise lock --global
 [settings]
 idiomatic_version_file_enable_tools = ["node"] # follow .nvmrc / .node-version
+lockfile_platforms = ["linux-x64", "linux-arm64"]
 
 [tools]
 # shell
@@ -13,7 +14,6 @@ node = "26.15.0"
 pnpm = "12.6.0"
 bun = "1.4.2"
 uv = "0.12.18"
-ast-grep = "0.45.3"
 yq = "4.55.1"
 lazygit = "0.65.0"
 github-cli = "2.108.0"
@@ -25,7 +25,8 @@ opentofu = "1.13.11"
 # agents and secrets
 rtk = "0.48.0"
 agent-browser = "0.38.1"
-bitwarden-secrets-manager = "2.1.0" # bws
+fnox = "1.53.0"
+bitwarden-secrets-manager = "2.1.0" # bws, used by fnox
 
 [tools."github:runpod/runpodctl"]
 version = "3.2.0"
@@ -34,3 +35,9 @@ bin = "runpodctl"
 [tools."github:runpod/runpodctl".platforms]
 linux-x64 = { asset_pattern = "runpodctl-linux-amd64" }
 linux-arm64 = { asset_pattern = "runpodctl-linux-arm64" }
+
+# From GitHub so that only `ast-grep` is exposed: its `sg` alias would shadow
+# Ubuntu's /usr/bin/sg.
+[tools."github:ast-grep/ast-grep"]
+version = "0.45.3"
+filter_bins = ["ast-grep"]

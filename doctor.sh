@@ -23,7 +23,7 @@ elif [[ -n "$missing" ]]; then
 else
   ok "every pinned tool is installed"
 fi
-for t in claude genmedia gh node cf flyctl tofu agent-browser; do
+for t in claude genmedia fnox gh node cf flyctl tofu agent-browser; do
   if command -v "$t" >/dev/null 2>&1; then ok "$t"; else ng "$t missing"; fi
 done
 if gh extension list 2>/dev/null | grep -q gh-workspace || [[ -d "$HOME/.local/share/gh/extensions/gh-workspace" ]]; then
@@ -62,10 +62,12 @@ if [[ -z "$token_file" ]]; then
 elif [[ -f "$token_file" ]]; then
   mode="$(stat -c %a "$token_file")"
   [[ "$mode" == 600 ]] && ok "bws-token mode 600" || ng "bws-token mode $mode (want 600)"
-  if with-secrets --check FAL_KEY OPENROUTER_API_KEY >/dev/null 2>&1; then
-    ok "with-secrets resolves FAL_KEY, OPENROUTER_API_KEY"
+  mode="$(stat -c %a "$HOME/.config/inovue/fnox.toml" 2>/dev/null)"
+  [[ "$mode" == 600 ]] && ok "fnox.toml mode 600" || ng "fnox.toml mode ${mode:-missing} (./setup.sh secrets)"
+  if (cd "$HOME" && timeout 30 fnox exec -- true) >/dev/null 2>&1; then
+    ok "fnox resolves every key"
   else
-    ng "with-secrets --check FAL_KEY OPENROUTER_API_KEY failed"
+    ng "a key is missing (details: fnox exec -- true)"
   fi
 else
   warn "bws not configured (./setup.sh secrets)"

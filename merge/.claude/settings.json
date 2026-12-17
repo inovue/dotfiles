@@ -10,7 +10,10 @@
       "Edit(~/.config/inovue/**)",
       "Bash(bws secret *)",
       "Bash(bws run *)",
-      "Bash(bws project *)"
+      "Bash(bws project *)",
+      "Bash(fnox get *)",
+      "Bash(fnox export *)",
+      "Bash(fnox env *)"
     ]
   },
   "hooks": {

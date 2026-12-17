@@ -11,16 +11,17 @@ Human onboarding: [README.md](README.md).
 | --- | --- | --- |
 | A config file | `home/<path>` (symlinked) | nothing; new files: `./setup.sh link` |
 | Keys in JSON the app also writes (`~/.claude/settings.json`) | `merge/<path>` | `./setup.sh link` |
-| CLI tool or its version | `home/.config/mise/config.toml` | `./setup.sh mise` |
+| CLI tool or its version | `home/.config/mise/config.toml` | `./setup.sh mise`, then `mise lock --global` |
 | apt package, login shell | `mise.toml` | `./setup.sh mise` |
 | Anything mise cannot declare | `setup.d/<step>.sh`, listed in `STEPS` in `setup.sh` | `./setup.sh <step>` |
-| CLI that needs an API key | 3-line shim in `home/.local/share/inovue/shims/` | `./setup.sh link` |
+| API key | name in `home/.config/fnox/config.toml`, value in Bitwarden SM | nothing |
+| CLI that needs an API key | shim in `home/.local/share/inovue/shims/` | `./setup.sh link` |
 
 Verify with `./doctor.sh`. CI lints and runs a real setup on both architectures.
 
 ## Do not
 
-- Export secrets or `BWS_ACCESS_TOKEN` in shell rc files, or print secret values — use `with-secrets KEY -- cmd` / shims ([docs/secrets.md](docs/secrets.md))
+- Export secrets or `BWS_ACCESS_TOKEN` in shell rc files, or print secret values — use `fnox exec --only KEY -- cmd` / shims ([docs/secrets.md](docs/secrets.md))
 - Hand-edit or `ln` files in `$HOME` that the repo owns — edit `home/`
 - Put `~/.claude/settings.json` in `home/` (Claude rewrites it) — use `merge/`
 - Add a tool without a pinned version, or one without a build for both architectures

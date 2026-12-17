@@ -14,7 +14,7 @@ jobs:
       - name: shellcheck
         run: |
           shellcheck -S warning setup.sh doctor.sh setup.d/*.sh \
-            home/.local/bin/* home/.local/share/inovue/shims/* home/.claude/statusline.sh
+            home/.local/share/inovue/shims/* home/.claude/statusline.sh
       - name: JSON and TOML are valid
         run: |
           find home merge -name '*.json' -exec jq empty {} +
@@ -39,7 +39,7 @@ jobs:
       - name: tools start
         run: |
           export PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:$PATH"
-          for t in node pnpm bun uv starship zoxide sheldon lazygit herdr rtk cf flyctl tofu yq ast-grep runpodctl modal agent-browser; do
+          for t in fnox node pnpm bun uv starship zoxide sheldon lazygit herdr rtk cf flyctl tofu yq ast-grep runpodctl modal agent-browser; do
             echo "== $t"
             case "$t" in flyctl | tofu) "$t" version ;; *) "$t" --version ;; esac
           done

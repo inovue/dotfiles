@@ -20,7 +20,6 @@ skip_global_compinit=1
 export CF_SEND_TELEMETRY=false
 export RUNPOD_NO_UPDATE_CHECK=1   # version is pinned in mise
 
-# Secrets are NOT exported here — only the path to the bws token (not secret).
-# bws-aware tools (with-secrets, the bws shim, fal-skills) read it on demand;
-# others get just the keys they need via `with-secrets KEY -- cmd` (docs/secrets.md).
+# Secrets are NOT exported here, only the path to the bws token (not secret) for
+# the bws shim and fal skills. Commands get keys through fnox (docs/secrets.md).
 export BWS_ACCESS_TOKEN_FILE="$HOME/.config/inovue/bws-token"

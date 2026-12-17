@@ -1,0 +1,16 @@
+# API keys: names only. Values stay in Bitwarden Secrets Manager.
+#   fnox exec --only FAL_KEY -- cmd
+# The access token is in the imported 0600 file, written by `./setup.sh secrets`.
+import = ["~/.config/inovue/fnox.toml"]
+env = "exec"         # never load keys into the interactive shell
+if_missing = "error" # do not run a command without its key
+redact_exec = true   # mask values in piped output (agent transcripts, logs)
+
+[providers.bws]
+type = "bitwarden-sm"
+project_id = { secret = "BWS_PROJECT_ID" }
+
+[secrets]
+FAL_KEY = { provider = "bws", value = "FAL_KEY" }
+OPENROUTER_API_KEY = { provider = "bws", value = "OPENROUTER_API_KEY" }
+RUNPOD_API_KEY = { provider = "bws", value = "RUNPOD_API_KEY" }

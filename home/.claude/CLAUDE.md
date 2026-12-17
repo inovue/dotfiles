@@ -9,5 +9,5 @@
 
 - Keys: FAL_KEY, OPENROUTER_API_KEY, RUNPOD_API_KEY. Never print, echo, log, or write secret values to files, and never pass them as CLI args.
 - `genmedia` (FAL_KEY) and `runpodctl` (RUNPOD_API_KEY) get their key injected automatically. The fal skill runtime (falkit) resolves FAL_KEY via bws on its own.
-- For anything else: `with-secrets FAL_KEY -- <cmd>` (comma-separate several keys). Check availability with `with-secrets --check FAL_KEY` — never `printenv`.
+- For anything else: `fnox exec --only FAL_KEY -- <cmd>` (comma-separate several keys; always pass `--only`). Check availability with `fnox exec --only FAL_KEY -- true` — never `fnox get` or `printenv`.
 - If a key is missing or rejected, tell the user; don't go looking for it in files.
