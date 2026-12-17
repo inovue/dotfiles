@@ -9,4 +9,9 @@ if [[ "$("$HOME/.local/bin/mise" --version 2>/dev/null)" != "$MISE_VERSION "* ]]
 fi
 cd "$ROOT"
 mise trust --quiet mise.toml
+# A stale apt index points at versions the mirrors have already dropped (404), so
+# refresh it first, but only when something has to be installed.
+if ! mise bootstrap packages status --missing >/dev/null; then
+  mise bootstrap packages apply --update --yes
+fi
 mise bootstrap --yes
