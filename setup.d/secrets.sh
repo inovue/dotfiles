@@ -2,20 +2,24 @@
 # Store this machine's Bitwarden Secrets Manager access token for fnox
 # (docs/secrets.md). It is pasted into a hidden prompt, checked, and written to
 # 0600 files; it never reaches the shell history, environment or arguments.
-# To replace it: rm ~/.config/inovue/bws-token, then re-run.
+# To replace it: rm ~/.config/dotfiles/bws-token, then re-run.
 set -euo pipefail
 umask 077
-dir="$HOME/.config/inovue"
-token_file="$dir/bws-token" # read by the bws shim and fal skills
+dir="$HOME/.config/dotfiles"
+token_file="$dir/bws-token" # read by fal skills
 fnox_file="$dir/fnox.toml"  # imported by ~/.config/fnox/config.toml
 mkdir -p "$dir"
+
+# Where older versions of this repo kept the token.
+old="$HOME/.config/inovue/bws-token"
+if [[ ! -e "$token_file" && -s "$old" ]]; then mv "$old" "$token_file"; fi
 
 token=""
 if [[ -s "$token_file" ]]; then
   token="$(tr -d '[:space:]' <"$token_file")"
 elif [[ -t 0 ]]; then
   echo "Create a token for this machine ($(uname -n)): https://vault.bitwarden.com"
-  echo "  Secrets Manager > Machine accounts > inovue-workstation > Access tokens"
+  echo "  Secrets Manager > Machine accounts > (yours) > Access tokens"
   read -rsp "Paste it here (hidden, Enter to skip): " token
   echo
   token="${token//[[:space:]]/}"

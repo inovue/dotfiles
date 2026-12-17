@@ -9,9 +9,7 @@
 | `home/.config/herdr/config.toml` | キー・テーマ |
 | `home/.config/mise/config.toml` | 本体のバージョン |
 
-```bash
-herdr server reload-config
-```
+設定の反映は `herdr server reload-config`。更新後に動作がおかしければ `herdr server stop` のあと再 attach。
 
 ## キー設計
 
@@ -50,10 +48,3 @@ herdr server reload-config
 | `Shift+R` | reload config |
 
 画像表示（`kitty_graphics = true` 済み）には、外側ターミナルの kitty graphics 対応が必要（Kitty / Ghostty / WezTerm 等）。
-
-## トラブル
-
-| 症状 | 確認 |
-| --- | --- |
-| 設定反映 | `herdr server reload-config` |
-| バイナリ更新後おかしい | `herdr server stop` のあと再 attach |

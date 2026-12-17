@@ -21,7 +21,7 @@ github-cli = "2.108.0"
 "npm:cf" = "1.1.0" # Cloudflare. Plain `cf` in mise is Cloud Foundry.
 flyctl = "0.5.36"
 opentofu = "1.13.11"
-"pypi:modal" = "1.5.5"
+"pypi:modal" = { version = "1.5.5", uvx_args = "--python 3.12" }
 # agents and secrets
 rtk = "0.48.0"
 agent-browser = "0.38.1"

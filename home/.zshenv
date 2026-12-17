@@ -4,10 +4,9 @@
 typeset -U path
 export PNPM_HOME="$HOME/.local/share/pnpm"
 path=(
-  $HOME/.local/share/inovue/shims   # secret-injecting wrappers; must stay first
+  $HOME/.local/share/dotfiles/shims   # secret-injecting wrappers; must stay first
   $HOME/.local/share/mise/shims     # every tool in ~/.config/mise/config.toml
   $HOME/.local/bin
-  $HOME/.genmedia/bin
   $PNPM_HOME/bin
   $path
 )
@@ -21,5 +20,5 @@ export CF_SEND_TELEMETRY=false
 export RUNPOD_NO_UPDATE_CHECK=1   # version is pinned in mise
 
 # Secrets are NOT exported here, only the path to the bws token (not secret) for
-# the bws shim and fal skills. Commands get keys through fnox (docs/secrets.md).
-export BWS_ACCESS_TOKEN_FILE="$HOME/.config/inovue/bws-token"
+# fal skills. Commands get keys through fnox (docs/secrets.md).
+export BWS_ACCESS_TOKEN_FILE="$HOME/.config/dotfiles/bws-token"

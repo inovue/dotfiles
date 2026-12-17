@@ -6,7 +6,8 @@
 #   ./setup.sh cleanup           # dry run: list what would go
 #   ./setup.sh cleanup --apply   # remove it (sudo for apt, /usr/local/bin)
 #
-# Only touches paths the playbook installed to. Credentials and user config
+# One-off migration: delete this file (and `cleanup` in setup.sh) once every
+# machine has run it. Only touches paths older versions installed to. Credentials and user config
 # (~/.config/gcloud, ~/.config/glab-cli, ...) are kept.
 set -euo pipefail
 
@@ -16,7 +17,7 @@ FOUND=0
 case "${1:-}" in
   "") ;;
   --apply) APPLY=1 ;;
-  -h | --help) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+  -h | --help) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
   *) echo "error: unknown argument: $1 (try --help)" >&2; exit 1 ;;
 esac
 
@@ -80,7 +81,7 @@ if [[ -e "$shims/flyctl" ]]; then remove "$HOME/.fly/bin"; fi
 # Broken links into this repo (files that moved or were deleted)
 while IFS= read -r link; do
   if [[ "$(readlink -m "$link")" == "$ROOT_DIR/"* && ! -e "$link" ]]; then run rm -f -- "$link"; fi
-done < <(find "$HOME" -maxdepth 1 -type l; find "$HOME/.config" "$HOME/.claude" "$HOME/.agent-browser" "$HOME/.local/bin" "$HOME/.local/share/inovue" -type l 2>/dev/null)
+done < <(find "$HOME" -maxdepth 1 -type l; find "$HOME/.config" "$HOME/.claude" "$HOME/.agent-browser" "$HOME/.local/bin" "$HOME/.local/share/inovue" "$HOME/.local/share/dotfiles" -type l 2>/dev/null)
 
 if [[ "$FOUND" -eq 0 ]]; then
   echo "nothing to clean up"

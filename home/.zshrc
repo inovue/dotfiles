@@ -3,11 +3,11 @@
 
 # ----------------------------------------
 # Coding agents stop here: Claude Code (CLAUDECODE) or anything exporting
-# INOVUE_AGENT_SHELL=1.
+# AGENT_SHELL=1.
 # They get plain POSIX tools — no `cd`→zoxide fuzzy jumps,
 # no prompt/plugin startup cost in their shell snapshots.
 # ----------------------------------------
-if [[ -n "${CLAUDECODE:-}${INOVUE_AGENT_SHELL:-}" ]]; then
+if [[ -n "${CLAUDECODE:-}${AGENT_SHELL:-}" ]]; then
   return 0
 fi
 

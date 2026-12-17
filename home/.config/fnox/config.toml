@@ -1,7 +1,7 @@
 # API keys: names only. Values stay in Bitwarden Secrets Manager.
 #   fnox exec --only FAL_KEY -- cmd
 # The access token is in the imported 0600 file, written by `./setup.sh secrets`.
-import = ["~/.config/inovue/fnox.toml"]
+import = ["~/.config/dotfiles/fnox.toml"]
 env = "exec"         # never load keys into the interactive shell
 if_missing = "error" # do not run a command without its key
 redact_exec = true   # mask values in piped output (agent transcripts, logs)

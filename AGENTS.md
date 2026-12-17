@@ -1,4 +1,4 @@
-# AGENTS.md — inovue/dotfiles
+# AGENTS.md — dotfiles
 
 Ubuntu (x86_64 + aarch64) CLI environment for web development with coding agents.
 Human onboarding: [README.md](README.md).
@@ -15,7 +15,7 @@ Human onboarding: [README.md](README.md).
 | apt package, login shell | `mise.toml` | `./setup.sh mise` |
 | Anything mise cannot declare | `setup.d/<step>.sh`, listed in `STEPS` in `setup.sh` | `./setup.sh <step>` |
 | API key | name in `home/.config/fnox/config.toml`, value in Bitwarden SM | nothing |
-| CLI that needs an API key | shim in `home/.local/share/inovue/shims/` | `./setup.sh link` |
+| CLI that needs an API key | shim in `home/.local/share/dotfiles/shims/` | `./setup.sh link` |
 
 Verify with `./doctor.sh`. CI lints and runs a real setup on both architectures.
 
@@ -29,7 +29,7 @@ Verify with `./doctor.sh`. CI lints and runs a real setup on both architectures.
 
 ## Good to know
 
-- `.zshrc` returns early for coding agents (`CLAUDECODE`, `INOVUE_AGENT_SHELL`); PATH is set in `.zshenv`.
+- `.zshrc` returns early for coding agents (`CLAUDECODE`, `AGENT_SHELL`); PATH is set in `.zshenv`.
 - `cf` in mise is Cloud Foundry; Cloudflare's CLI is `npm:cf`.
 - `merge/` adds to lists and keeps unknown keys. Deleting a key there does not remove it from the machine.
 - Steps must be safe to re-run. Docs: [setup](docs/setup.md), [secrets](docs/secrets.md), [herdr](docs/herdr.md).

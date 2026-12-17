@@ -6,8 +6,8 @@
   },
   "permissions": {
     "deny": [
-      "Read(~/.config/inovue/**)",
-      "Edit(~/.config/inovue/**)",
+      "Read(~/.config/dotfiles/**)",
+      "Edit(~/.config/dotfiles/**)",
       "Bash(bws secret *)",
       "Bash(bws run *)",
       "Bash(bws project *)",

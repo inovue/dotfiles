@@ -14,7 +14,7 @@ jobs:
       - name: shellcheck
         run: |
           shellcheck -S warning setup.sh doctor.sh setup.d/*.sh \
-            home/.local/share/inovue/shims/* home/.claude/statusline.sh
+            home/.local/share/dotfiles/shims/* home/.claude/statusline.sh
       - name: JSON and TOML are valid
         run: |
           find home merge -name '*.json' -exec jq empty {} +

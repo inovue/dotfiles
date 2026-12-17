@@ -1,6 +1,4 @@
-# Local / generated (never commit)
+# Never commit secrets
 *.env
 *.pem
 *.key
-/secrets/
-__pycache__/

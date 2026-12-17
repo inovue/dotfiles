@@ -3,12 +3,13 @@
 # Asks on the first setup and on `./setup.sh git`. Without a terminal, set
 # GIT_NAME and GIT_EMAIL.
 set -euo pipefail
+GH_WORKSPACE=inovue/gh-workspace # public extension, not tied to your account
 GH_WORKSPACE_VERSION=0.1.3
 
 manifest="$HOME/.local/share/gh/extensions/gh-workspace/manifest.yml"
 if ! grep -qsF "$GH_WORKSPACE_VERSION" "$manifest"; then
   rm -rf "${manifest%/*}"
-  gh extension install inovue/gh-workspace --pin "v$GH_WORKSPACE_VERSION"
+  gh extension install "$GH_WORKSPACE" --pin "v$GH_WORKSPACE_VERSION"
 fi
 
 # GitHub's private address is <id>+<login>@users.noreply.github.com. Without the

@@ -62,7 +62,7 @@ if [[ -z "$token_file" ]]; then
 elif [[ -f "$token_file" ]]; then
   mode="$(stat -c %a "$token_file")"
   [[ "$mode" == 600 ]] && ok "bws-token mode 600" || ng "bws-token mode $mode (want 600)"
-  mode="$(stat -c %a "$HOME/.config/inovue/fnox.toml" 2>/dev/null)"
+  mode="$(stat -c %a "$HOME/.config/dotfiles/fnox.toml" 2>/dev/null)"
   [[ "$mode" == 600 ]] && ok "fnox.toml mode 600" || ng "fnox.toml mode ${mode:-missing} (./setup.sh secrets)"
   if (cd "$HOME" && timeout 30 fnox exec -- true) >/dev/null 2>&1; then
     ok "fnox resolves every key"
@@ -72,8 +72,8 @@ elif [[ -f "$token_file" ]]; then
 else
   warn "bws not configured (./setup.sh secrets)"
 fi
-for s in bws genmedia runpodctl; do
-  [[ "$(command -v "$s")" == "$HOME/.local/share/inovue/shims/$s" ]] \
+for s in genmedia runpodctl; do
+  [[ "$(command -v "$s")" == "$HOME/.local/share/dotfiles/shims/$s" ]] \
     && ok "$s resolves to secret shim" || ng "$s does not resolve to shim (PATH order?)"
 done
 
@@ -86,7 +86,7 @@ else
 fi
 grep -q 'BWS=set' <<<"$agent_out" && ng "agent shell exports BWS_ACCESS_TOKEN" || ok "agent shell has no bws token"
 
-echo "== hooks / managed settings"
+echo "== Claude settings (merge/.claude/settings.json)"
 grep -q 'rtk hook claude' "$HOME/.claude/settings.json" 2>/dev/null && ok "Claude RTK hook" || ng "Claude RTK hook missing"
 
 echo "== tool auth (warn only; --login walks through the missing ones)"

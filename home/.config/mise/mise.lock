@@ -261,7 +261,9 @@ provenance = "github-attestations"
 version = "1.5.5"
 backend = "pypi:modal"
 specifiers = ["1.5.5"]
-uv = { path = "locks/pypi-modal/1.5.5", digest = "sha256:ed5f9e3170a3c9c967c1cf065c10cd21365b0c93d6fba801c3ddf56d3f0f6a3c" }
+
+[tools."pypi:modal".options]
+uvx_args = "--python 3.12"
 
 [[tools.rtk]]
 version = "0.48.0"
