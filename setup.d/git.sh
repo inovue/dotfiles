@@ -12,6 +12,14 @@ if ! grep -qsF "$GH_WORKSPACE_VERSION" "$manifest"; then
   gh extension install "$GH_WORKSPACE" --pin "v$GH_WORKSPACE_VERSION"
 fi
 
+# Drop the version-specific helper that `gh auth login` writes; the shared config
+# already has one that survives gh upgrades.
+for host in https://github.com https://gist.github.com; do
+  if git config --file "$HOME/.gitconfig" --get-all "credential.$host.helper" 2>/dev/null | grep -qF "/mise/installs/"; then
+    git config --file "$HOME/.gitconfig" --remove-section "credential.$host"
+  fi
+done
+
 # GitHub's private address is <id>+<login>@users.noreply.github.com. Without the
 # id it can belong to someone else, so names that are not a personal account
 # (cloud images log in as `ubuntu`, which is an organization) are refused.

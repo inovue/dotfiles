@@ -39,6 +39,12 @@ while IFS= read -r file; do
 done < <(cd "$ROOT_DIR/home" && find . -type f -printf '%P\n')
 [[ "$broken" == 1 ]] || ok "home/ is linked"
 
+if [[ -e "$HOME/.gitconfig" ]]; then
+  ok "$HOME/.gitconfig exists (git writes there, not into the repo)"
+else
+  ng "$HOME/.gitconfig missing: git would write into the repo (./setup.sh git)"
+fi
+
 echo "== docker"
 if ! command -v docker >/dev/null 2>&1; then
   ng "docker missing (WSL + Docker Desktop: Settings > Resources > WSL Integration)"

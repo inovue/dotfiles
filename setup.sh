@@ -37,6 +37,10 @@ esac
 export MISE_GLOBAL_CONFIG_FILE="$ROOT/home/.config/mise/config.toml"
 export PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:$PATH"
 
+# Without this file, `git config --global` and `gh auth login` would write into
+# ~/.config/git/config, which is a link into this repo.
+[[ -e "$HOME/.gitconfig" ]] || : >"$HOME/.gitconfig"
+
 if [[ $# -gt 0 ]]; then
   STEPS=("$@")
   export SETUP_STEP_REQUESTED=1 # lets a step ask again instead of keeping settings

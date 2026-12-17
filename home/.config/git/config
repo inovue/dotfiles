@@ -1,6 +1,5 @@
-# Shared git settings (home/.config/git). Identity + credential helpers stay in
-# ~/.gitconfig (machine-local, written by `./setup.sh git` / `gh auth`),
-# which git reads after this file.
+# Shared git settings. The identity stays in ~/.gitconfig (machine-local, written
+# by `./setup.sh git`), which git reads after this file.
 
 [init]
 	defaultBranch = main
@@ -32,3 +31,12 @@
 
 [rerere]
 	enabled = true
+
+# Same as `gh auth setup-git`, but through the shim: gh would write the path of
+# one installed version, which breaks when that version is removed.
+[credential "https://github.com"]
+	helper =
+	helper = !"$HOME/.local/share/mise/shims/gh" auth git-credential
+[credential "https://gist.github.com"]
+	helper =
+	helper = !"$HOME/.local/share/mise/shims/gh" auth git-credential
