@@ -1,124 +1,48 @@
 #!/usr/bin/env bash
-# Bootstrap Ubuntu: Ansible + Stow + optional Bitwarden SM.
+# Set up this machine. Safe to re-run; every step skips what is already done.
 set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export ROOT
 
-ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cd "$ROOT_DIR"
-
-ANSIBLE_DIR="$ROOT_DIR/ansible"
-export ANSIBLE_CONFIG="$ANSIBLE_DIR/ansible.cfg"
-
-log() {
-  echo "==> $*"
-}
-
-die() {
-  echo "error: $*" >&2
-  exit 1
-}
+# Order matters: `mise` provides the packages and tools the rest use.
+STEPS=(mise link docker claude agent-browser genmedia git secrets)
 
 usage() {
-  cat <<'EOF'
-Usage: ./setup.sh [options] [-- ansible-playbook args...]
+  cat <<'USAGE'
+Usage: ./setup.sh [step...]     (no arguments: every step, in this order)
 
-Bootstrap Ubuntu CLI env: Ansible packages + Stow configs + optional bws.
+  mise           apt packages, config links, login shell, pinned tools
+  link           only re-link home/ and re-merge merge/ (after editing configs)
+  docker         Docker Engine (skipped when Docker Desktop provides it)
+  claude         Claude Code
+  agent-browser  Chrome and the Claude skill for agent-browser
+  genmedia       fal.ai CLI
+  git            git identity from GitHub, gh-workspace (needs `gh auth login`)
+  secrets        Bitwarden Secrets Manager token (BWS_SEND_URL or prompt)
 
-Options:
-  --bws-send-url URL  Non-interactive Bitwarden Send URL for SM bootstrap
-  -h, --help          Show this help
-
-Ansible args pass through, e.g.:
-  ./setup.sh --tags base,shell
-  ./setup.sh --tags tools
-  ./setup.sh --tags docker          # Docker only (--skip-tags docker to leave it out)
-  ./setup.sh -e git_user_name="Your Name" -e git_user_email="you@example.com"
-
-After success: run `exec zsh`, then ./doctor.sh.
-Docs: docs/setup-stow.md
-EOF
+  cleanup        list leftovers of removed tools; add --apply to remove them
+USAGE
 }
 
-ensure_ansible() {
-  if command -v ansible-playbook >/dev/null 2>&1; then
-    log "ansible-playbook already installed"
-    return
-  fi
+case "${1:-}" in
+  -h | --help) usage; exit 0 ;;
+  cleanup) shift; exec bash "$ROOT/setup.d/cleanup.sh" "$@" ;;
+esac
 
-  command -v sudo >/dev/null 2>&1 || die "sudo is required to install Ansible"
-  log "Installing Ansible..."
-  sudo apt-get update
-  sudo apt-get install -y ansible
-}
+# shellcheck source=/dev/null
+. /etc/os-release
+[[ "$ID" == ubuntu && "${VERSION_ID%%.*}" -ge 24 ]] || { echo "error: needs Ubuntu 24.04+" >&2; exit 1; }
 
-run_bws_setup() {
-  local token_file="${HOME}/.config/inovue/bws-token"
+# Read tool versions from the repo even before home/ is linked.
+export MISE_GLOBAL_CONFIG_FILE="$ROOT/home/.config/mise/config.toml"
+export PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:$PATH"
 
-  if [ -s "$token_file" ]; then
-    log "BWS already configured, skipping"
-    return 0
-  fi
-
-  local send_url="${BWS_SEND_URL:-}"
-
-  if [ -z "$send_url" ] && [ -t 0 ]; then
-    read -rp "Bitwarden Send URL (Enter to skip): " send_url
-  fi
-
-  if [ -z "$send_url" ]; then
-    log "Skipping bws setup (see docs/bws.md)"
-    return 0
-  fi
-
-  log "Configuring Bitwarden Secrets Manager..."
-  bash "$ROOT_DIR/scripts/setup_bws.sh" "$send_url"
-}
-
-ANSIBLE_ARGS=()
-BWS_SEND_URL_ARG=""
-
-while [ $# -gt 0 ]; do
-  case "$1" in
-    -h|--help)
-      usage
-      exit 0
-      ;;
-    --bws-send-url)
-      if [ $# -lt 2 ]; then
-        die "--bws-send-url requires a URL argument"
-      fi
-      BWS_SEND_URL_ARG="$2"
-      shift 2
-      ;;
-    --bws-send-url=*)
-      BWS_SEND_URL_ARG="${1#*=}"
-      shift
-      ;;
-    *)
-      ANSIBLE_ARGS+=("$1")
-      shift
-      ;;
-  esac
+[[ $# -gt 0 ]] && STEPS=("$@")
+for step in "${STEPS[@]}"; do
+  [[ "$step" =~ ^[a-z-]+$ && -f "$ROOT/setup.d/$step.sh" ]] || { echo "error: unknown step: $step" >&2; usage >&2; exit 1; }
 done
-
-ensure_ansible
-
-# Ansible's become runs sudo non-interactively in its own session, so it cannot
-# reuse credentials cached by a `sudo` in this terminal. Without passwordless
-# sudo, let Ansible prompt once ("BECOME password") unless the caller already
-# chose how to supply it.
-BECOME_ARGS=()
-if ! sudo -n true 2>/dev/null; then
-  case " ${ANSIBLE_ARGS[*]-} " in
-    *" -K "* | *" --ask-become-pass "* | *"ansible_become_pass"*) ;; # also matches ..._password
-    *) BECOME_ARGS=(--ask-become-pass) ;;
-  esac
-fi
-
-log "Running Ansible..."
-ansible-playbook -i "$ANSIBLE_DIR/inventory" "$ANSIBLE_DIR/site.yml" "${BECOME_ARGS[@]}" "${ANSIBLE_ARGS[@]}"
-
-BWS_SEND_URL="${BWS_SEND_URL:-$BWS_SEND_URL_ARG}"
-export BWS_SEND_URL
-run_bws_setup
-
-log "Setup finished. Next: exec zsh && ./doctor.sh"
+for step in "${STEPS[@]}"; do
+  printf '\033[1m==> %s\033[0m\n' "$step"
+  bash "$ROOT/setup.d/$step.sh"
+done
+echo "Done. Next: exec zsh && ./doctor.sh"

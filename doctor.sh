@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
-# Post-setup health check: tool versions vs pins, secret hygiene, agent shell,
+# Post-setup health check: tools, links, Docker, secret hygiene, agent shell,
 # Claude hooks. Prints one line per check; exit 1 if anything failed.
 # Never prints secret values. `--login` offers to run each missing tool login (needs a TTY).
 set -uo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-VARS="$ROOT_DIR/ansible/group_vars/all.yml"
 fails=0
 DO_LOGIN=0
 [[ "${1:-}" == --login ]] && DO_LOGIN=1
@@ -14,46 +13,31 @@ ok() { printf '  \033[32mok\033[0m   %s\n' "$*"; }
 ng() { printf '  \033[31mFAIL\033[0m %s\n' "$*"; fails=$((fails + 1)); }
 warn() { printf '  \033[33mwarn\033[0m %s\n' "$*"; }
 
-pin() { sed -n "s/^$1: \"\(.*\)\"/\1/p" "$VARS"; }
-
-check_version() { # name pin_var command...
-  local name="$1" want out
-  want="$(pin "$2")"
-  shift 2
-  if ! out="$("$@" 2>&1 | head -n20)"; then
-    ng "$name: not runnable ($*)"
-  elif grep -qE "(^|[^0-9.])${want//./\\.}([^0-9]|$)" <<<"$out"; then
-    ok "$name $want"
-  else
-    ng "$name: want $want, got: $(head -n1 <<<"$out")"
-  fi
-}
-
-echo "== pinned tools"
-check_version starship starship_pin starship --version
-check_version zoxide zoxide_version zoxide --version
-check_version sheldon sheldon_version sheldon --version
-check_version fnm fnm_pin fnm --version
-check_version uv uv_pin uv --version
-check_version pnpm pnpm_pin pnpm --version
-check_version bun bun_pin bun --version
-check_version lazygit lazygit_version lazygit --version
-check_version bws bws_version /usr/local/bin/bws --version
-check_version ast-grep ast_grep_version ast-grep --version
-check_version yq yq_version yq --version
-check_version opentofu opentofu_version tofu version
-check_version rtk rtk_pin rtk --version
-check_version cf cf_pin cf --version
-check_version genmedia genmedia_pin "$HOME/.genmedia/bin/genmedia" --version
-check_version runpodctl runpodctl_pin "$HOME/.local/bin/runpodctl" --version
-check_version agent-browser agent_browser_pin agent-browser --version
-check_version modal modal_pin modal --version
-check_version gh-workspace gh_workspace_pin cat "$HOME/.local/share/gh/extensions/gh-workspace/manifest.yml"
-
-echo "== self-updating tools (present?)"
-for t in claude herdr flyctl node gh; do
+echo "== tools (versions: home/.config/mise/config.toml)"
+if ! command -v mise >/dev/null 2>&1; then
+  ng "mise missing (./setup.sh mise)"
+elif ! missing="$(mise -C "$HOME" ls --missing 2>/dev/null)"; then
+  ng "mise ls failed (try: mise doctor)"
+elif [[ -n "$missing" ]]; then
+  ng "not installed: $(awk '{print $1}' <<<"$missing" | paste -sd' ')"
+else
+  ok "every pinned tool is installed"
+fi
+for t in claude genmedia gh node cf flyctl tofu agent-browser; do
   if command -v "$t" >/dev/null 2>&1; then ok "$t"; else ng "$t missing"; fi
 done
+if gh extension list 2>/dev/null | grep -q gh-workspace || [[ -d "$HOME/.local/share/gh/extensions/gh-workspace" ]]; then
+  ok "gh-workspace"
+else
+  ng "gh-workspace missing (./setup.sh git)"
+fi
+
+echo "== links"
+broken=0
+while IFS= read -r file; do
+  if [[ "$(readlink -f "$HOME/$file")" != "$ROOT_DIR/home/$file" ]]; then ng "$HOME/$file is not linked (./setup.sh link)"; broken=1; fi
+done < <(cd "$ROOT_DIR/home" && find . -type f -printf '%P\n')
+[[ "$broken" == 1 ]] || ok "home/ is linked"
 
 echo "== docker"
 if ! command -v docker >/dev/null 2>&1; then
@@ -68,13 +52,13 @@ fi
 
 echo "== secrets"
 if [[ -n "${BWS_ACCESS_TOKEN:-}" ]]; then
-  ng "BWS_ACCESS_TOKEN is exported in this shell (see docs/bws.md)"
+  ng "BWS_ACCESS_TOKEN is exported in this shell (see docs/secrets.md)"
 else
   ok "bws token not exported to the login shell"
 fi
 token_file="${BWS_ACCESS_TOKEN_FILE:-}"
 if [[ -z "$token_file" ]]; then
-  ng "BWS_ACCESS_TOKEN_FILE not set (stow/zsh/.zshenv)"
+  ng "BWS_ACCESS_TOKEN_FILE not set (home/.zshenv)"
 elif [[ -f "$token_file" ]]; then
   mode="$(stat -c %a "$token_file")"
   [[ "$mode" == 600 ]] && ok "bws-token mode 600" || ng "bws-token mode $mode (want 600)"
@@ -84,7 +68,7 @@ elif [[ -f "$token_file" ]]; then
     ng "with-secrets --check FAL_KEY OPENROUTER_API_KEY failed"
   fi
 else
-  warn "bws not configured (./setup.sh --bws-send-url ...)"
+  warn "bws not configured (./setup.sh secrets)"
 fi
 for s in bws genmedia runpodctl; do
   [[ "$(command -v "$s")" == "$HOME/.local/share/inovue/shims/$s" ]] \
@@ -102,8 +86,6 @@ grep -q 'BWS=set' <<<"$agent_out" && ng "agent shell exports BWS_ACCESS_TOKEN" |
 
 echo "== hooks / managed settings"
 grep -q 'rtk hook claude' "$HOME/.claude/settings.json" 2>/dev/null && ok "Claude RTK hook" || ng "Claude RTK hook missing"
-[[ "$(readlink -f "$HOME/.claude/CLAUDE.md")" == "$ROOT_DIR/stow/claude/.claude/CLAUDE.md" ]] \
-  && ok "$HOME/.claude/CLAUDE.md is stowed" || ng "$HOME/.claude/CLAUDE.md not stowed"
 
 echo "== tool auth (warn only; --login walks through the missing ones)"
 # check_auth name "login cmd" url check_cmd...   (check exit 0 = logged in; output discarded)
@@ -127,7 +109,7 @@ check_auth modal "modal token new" https://modal.com/settings/tokens modal token
 echo "== git"
 email="$(git config --global --get user.email || true)"
 if [[ -z "$email" || "$email" == "$(id -un)@users.noreply.github.com" ]]; then
-  ng "git user.email is a placeholder ($email) — gh auth login && ./setup.sh --tags git"
+  ng "git user.email is a placeholder ($email) — gh auth login && ./setup.sh git"
 else
   ok "git identity: $(git config --global --get user.name) <$email>"
 fi

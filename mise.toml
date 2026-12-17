@@ -1,0 +1,63 @@
+# Machine setup, applied by ./setup.sh (`mise bootstrap`).
+# Tool versions live in home/.config/mise/config.toml.
+min_version = "2026.12.10"
+
+[bootstrap.user]
+login_shell = "/usr/bin/zsh"
+
+# home/ mirrors $HOME: every file is linked, real files are never replaced.
+[dotfiles]
+"~" = { source = "home", mode = "symlink-each" }
+
+[bootstrap.packages]
+"apt:zsh" = "latest"
+"apt:git" = "latest"
+"apt:git-delta" = "latest"
+"apt:curl" = "latest"
+"apt:unzip" = "latest"
+"apt:jq" = "latest"
+"apt:bat" = "latest"
+"apt:ripgrep" = "latest"
+"apt:fd-find" = "latest"
+"apt:fzf" = "latest"
+"apt:sqlite3" = "latest"
+"apt:shellcheck" = "latest"
+"apt:ffmpeg" = "latest"
+"apt:imagemagick" = "latest" # v7 (`magick`) on 26.04, v6 (`convert`) on 24.04
+"apt:libatomic1" = "latest"
+# agent-browser (Chrome for Testing) runtime
+"apt:fonts-liberation" = "latest"
+"apt:fonts-noto-cjk" = "latest"
+"apt:fonts-noto-color-emoji" = "latest"
+"apt:xdg-utils" = "latest"
+"apt:libasound2t64" = "latest"
+"apt:libatk-bridge2.0-0t64" = "latest"
+"apt:libatk1.0-0t64" = "latest"
+"apt:libatspi2.0-0t64" = "latest"
+"apt:libcairo2" = "latest"
+"apt:libcups2t64" = "latest"
+"apt:libdbus-1-3" = "latest"
+"apt:libdrm2" = "latest"
+"apt:libfontconfig1" = "latest"
+"apt:libgbm1" = "latest"
+"apt:libgdk-pixbuf-2.0-0" = "latest"
+"apt:libglib2.0-0t64" = "latest"
+"apt:libgtk-3-0t64" = "latest"
+"apt:libnspr4" = "latest"
+"apt:libnss3" = "latest"
+"apt:libnss3-tools" = "latest"
+"apt:libpango-1.0-0" = "latest"
+"apt:libpangocairo-1.0-0" = "latest"
+"apt:libvulkan1" = "latest"
+"apt:libx11-xcb1" = "latest"
+"apt:libxcb1" = "latest"
+"apt:libxcomposite1" = "latest"
+"apt:libxdamage1" = "latest"
+"apt:libxext6" = "latest"
+"apt:libxfixes3" = "latest"
+"apt:libxkbcommon0" = "latest"
+"apt:libxrandr2" = "latest"
+"apt:libxrender1" = "latest"
+"apt:libxshmfence1" = "latest"
+"apt:libxss1" = "latest"
+"apt:libxtst6" = "latest"

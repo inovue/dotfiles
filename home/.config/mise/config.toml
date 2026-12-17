@@ -1,0 +1,36 @@
+# Tools available everywhere. To upgrade: change a version, then ./setup.sh mise
+[settings]
+idiomatic_version_file_enable_tools = ["node"] # follow .nvmrc / .node-version
+
+[tools]
+# shell
+starship = "1.26.0"
+zoxide = "0.10.0"
+sheldon = "0.8.5"
+herdr = "0.9.5"
+# web development
+node = "26.15.0"
+pnpm = "12.6.0"
+bun = "1.4.2"
+uv = "0.12.18"
+ast-grep = "0.45.3"
+yq = "4.55.1"
+lazygit = "0.65.0"
+github-cli = "2.108.0"
+# cloud
+"npm:cf" = "1.1.0" # Cloudflare. Plain `cf` in mise is Cloud Foundry.
+flyctl = "0.5.36"
+opentofu = "1.13.11"
+"pypi:modal" = "1.5.5"
+# agents and secrets
+rtk = "0.48.0"
+agent-browser = "0.38.1"
+bitwarden-secrets-manager = "2.1.0" # bws
+
+[tools."github:runpod/runpodctl"]
+version = "3.2.0"
+bin = "runpodctl"
+
+[tools."github:runpod/runpodctl".platforms]
+linux-x64 = { asset_pattern = "runpodctl-linux-amd64" }
+linux-arm64 = { asset_pattern = "runpodctl-linux-arm64" }

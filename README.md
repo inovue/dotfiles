@@ -1,44 +1,38 @@
 # dotfiles
 
-Ubuntu 向けのターミナル中心 web 開発環境（Claude Code 主体）。Ansible でプロビジョニング、GNU Stow で設定リンク、シークレットは Bitwarden SM から必要な鍵だけ注入。
-
-> 対象: Ubuntu 24.04 / 26.04（x86_64 / aarch64、OCI A1 を含む）。  
-> **Agents:** [AGENTS.md](AGENTS.md) · Doc index: [docs/README.md](docs/README.md)
+Ubuntu 24.04 / 26.04（x86_64 / aarch64）向けの、ターミナル中心の web 開発環境。
 
 ## セットアップ
 
 ```bash
-git clone https://github.com/inovue/dotfiles.git
-cd dotfiles
+git clone https://github.com/inovue/dotfiles.git ~/dotfiles
+cd ~/dotfiles
 ./setup.sh
 exec zsh
 ./doctor.sh
 ```
 
-- 詳細・tags・ピン・Stow: [docs/setup-stow.md](docs/setup-stow.md)
-- 構成: [docs/architecture.md](docs/architecture.md)
-- Bitwarden SM: [docs/bws.md](docs/bws.md)（`--bws-send-url` または `BWS_SEND_URL`）
-- herdr: [docs/herdr.md](docs/herdr.md)
+その後のログイン: `gh auth login`（→ `./setup.sh git`）、`fly auth login`、`cf auth login`、`modal token new`、`claude`。`./doctor.sh --login` で順に案内される。
 
-Git の identity は `gh auth login` 後に `./setup.sh --tags git` で GitHub アカウント（`<id>+<login>@users.noreply.github.com`）から設定される。明示する場合:
+## フォルダ
 
-```bash
-./setup.sh --tags git -e git_user_name="Your Name" -e git_user_email="you@example.com"
+```text
+home/        $HOME と同じ配置。すべてリンクされる
+merge/       $HOME と同じ配置。アプリも書き換える JSON に統合される
+mise.toml    apt パッケージ、リンク、ログインシェル
+setup.sh     入口。setup.d/ の手順を順に実行する
+setup.d/     mise で宣言できない手順（Docker、Chrome、git など）
+doctor.sh    動作確認
+docs/        setup / secrets / herdr
 ```
 
-## セットアップ後（認証）
+## よくある変更
 
-| ツール | アクション |
-| --- | --- |
-| GitHub / Fly / Modal | `gh auth login`（→ `./setup.sh --tags git`）/ `fly auth login` / `modal token new` |
-| Bitwarden SM | [docs/bws.md](docs/bws.md) |
-| API キー | SM に登録 → `with-secrets KEY -- cmd` |
+| したいこと | 編集する場所 | 反映 |
+| --- | --- | --- |
+| 設定を変える | `home/` の中のファイル | 不要（新規ファイルは `./setup.sh link`） |
+| ツールを追加、更新する | `home/.config/mise/config.toml` | `./setup.sh mise` |
+| Claude の権限、フック | `merge/.claude/settings.json` | `./setup.sh link` |
+| 使わなくなった物を消す | — | `./setup.sh cleanup`（一覧）→ `--apply` |
 
-## トラブルシューティング
-
-| 症状 | 先に見る場所 |
-| --- | --- |
-| apt / become / Stow 衝突 / ピン更新 | [docs/setup-stow.md](docs/setup-stow.md) |
-| herdr キー | [docs/herdr.md](docs/herdr.md) |
-
-個人用 dotfiles。自由に fork してよい。
+詳細: [docs/setup.md](docs/setup.md) · [docs/secrets.md](docs/secrets.md) · [docs/herdr.md](docs/herdr.md)

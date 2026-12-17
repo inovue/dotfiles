@@ -1,16 +1,15 @@
 # herdr
 
-[herdr](https://herdr.dev) ターミナルマルチプレクサ。Ansible で本体、Stow で設定。
+[herdr](https://herdr.dev) ターミナルマルチプレクサ。本体は mise、設定は `home/`。
 
 ## 設定
 
 | パス | 内容 |
 | --- | --- |
-| `stow/herdr/.config/herdr/config.toml` | キー・テーマ |
-| Ansible `tools` | herdr |
+| `home/.config/herdr/config.toml` | キー・テーマ |
+| `home/.config/mise/config.toml` | 本体のバージョン |
 
 ```bash
-./stow.sh restow herdr
 herdr server reload-config
 ```
 
@@ -56,5 +55,5 @@ herdr server reload-config
 
 | 症状 | 確認 |
 | --- | --- |
-| 設定反映 | `./stow.sh restow herdr` → `herdr server reload-config` |
+| 設定反映 | `herdr server reload-config` |
 | バイナリ更新後おかしい | `herdr server stop` のあと再 attach |

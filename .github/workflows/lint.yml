@@ -1,33 +1,45 @@
-name: lint
+name: ci
 
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   lint:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-
       - name: shellcheck
         run: |
-          shellcheck -S warning \
-            setup.sh stow.sh doctor.sh scripts/*.sh \
-            stow/secrets/.local/bin/with-secrets \
-            stow/secrets/.local/share/inovue/shims/* \
-            stow/claude/.claude/statusline.sh
-
-      - name: managed JSON is valid
-        run: for f in managed/*.json stow/agent-browser/.agent-browser/config.json; do jq empty "$f"; done
-
-      - name: ansible syntax
+          shellcheck -S warning setup.sh doctor.sh setup.d/*.sh \
+            home/.local/bin/* home/.local/share/inovue/shims/* home/.claude/statusline.sh
+      - name: JSON and TOML are valid
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ansible
-          ANSIBLE_CONFIG=ansible/ansible.cfg ansible-playbook -i ansible/inventory ansible/site.yml --syntax-check
+          find home merge -name '*.json' -exec jq empty {} +
+          python3 -c 'import sys, tomllib; [tomllib.load(open(f, "rb")) for f in sys.argv[1:]]' \
+            mise.toml $(find home -name '*.toml')
 
-      - name: stow dry-run into a scratch HOME
+  # A real install on both architectures we use (x86_64, and arm64 like OCI A1).
+  setup:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./setup.sh mise link docker agent-browser genmedia git
+      - name: second run
+        run: ./setup.sh mise link docker agent-browser genmedia git
+      - name: tools start
         run: |
-          sudo apt-get install -y -qq stow
-          HOME="$(mktemp -d)" ./stow.sh stow
+          export PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:$PATH"
+          for t in node pnpm bun uv starship zoxide sheldon lazygit herdr rtk cf flyctl tofu yq ast-grep runpodctl modal agent-browser; do
+            echo "== $t"
+            case "$t" in flyctl | tofu) "$t" version ;; *) "$t" --version ;; esac
+          done
