@@ -41,6 +41,7 @@ check_version lazygit lazygit_version lazygit --version
 check_version bws bws_version /usr/local/bin/bws --version
 check_version ast-grep ast_grep_version ast-grep --version
 check_version yq yq_version yq --version
+check_version opentofu opentofu_version tofu version
 check_version rtk rtk_pin rtk --version
 check_version cf cf_pin cf --version
 check_version genmedia genmedia_pin "$HOME/.genmedia/bin/genmedia" --version
@@ -53,6 +54,17 @@ echo "== self-updating tools (present?)"
 for t in claude herdr flyctl node gh; do
   if command -v "$t" >/dev/null 2>&1; then ok "$t"; else ng "$t missing"; fi
 done
+
+echo "== docker"
+if ! command -v docker >/dev/null 2>&1; then
+  ng "docker missing (WSL + Docker Desktop: Settings > Resources > WSL Integration)"
+elif server="$(timeout 20 docker version --format '{{.Server.Platform.Name}}' 2>/dev/null)"; then
+  ok "docker daemon reachable ($server)"
+  docker compose version >/dev/null 2>&1 && ok "docker compose" || ng "docker compose plugin missing"
+  docker buildx version >/dev/null 2>&1 && ok "docker buildx" || ng "docker buildx plugin missing"
+else
+  ng "docker daemon not reachable (Docker Desktop stopped, or log in again for the docker group)"
+fi
 
 echo "== secrets"
 if [[ -n "${BWS_ACCESS_TOKEN:-}" ]]; then

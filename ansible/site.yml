@@ -40,7 +40,7 @@
     - role: git
       tags: [git]
     - role: docker
-      tags: [never, docker]
+      tags: [docker]
     - role: dotfiles
       tags: [dotfiles, stow, claude]
 

@@ -1,6 +1,6 @@
 # Machine (managed in ~/dotfiles — edit stow/claude there, not ~/.claude)
 
-- Ubuntu + zsh. Available: rg, fd (`fdfind`), jq, yq (YAML/TOML), ast-grep (structural search/replace), gh, sqlite3, ffmpeg, ImageMagick (`magick`; `convert` on 24.04), delta, uv, pnpm, bun, cf (Cloudflare; `pnpm exec wrangler` in projects with wrangler.jsonc/toml), flyctl.
+- Ubuntu + zsh. Available: rg, fd (`fdfind`), jq, yq (YAML/TOML), ast-grep (structural search/replace), gh, sqlite3, ffmpeg, ImageMagick (`magick`; `convert` on 24.04), delta, uv, pnpm, bun, cf (Cloudflare; `pnpm exec wrangler` in projects with wrangler.jsonc/toml), flyctl, tofu (OpenTofu; not terraform), docker (compose, buildx).
 - Bash output is compressed by RTK automatically; use `rtk proxy <cmd>` only when you need raw output.
 - RTK also reformats `ls` inside pipelines (adds sizes). To feed file names into other commands, use `find -printf` or `command ls`.
 - Browser work: agent-browser skill. Machine setup lives in ~/dotfiles (Ansible + Stow); follow its AGENTS.md.

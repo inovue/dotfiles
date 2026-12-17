@@ -30,7 +30,7 @@ Options:
 Ansible args pass through, e.g.:
   ./setup.sh --tags base,shell
   ./setup.sh --tags tools
-  ./setup.sh --tags docker          # opt-in, not part of a plain run
+  ./setup.sh --tags docker          # Docker only (--skip-tags docker to leave it out)
   ./setup.sh -e git_user_name="Your Name" -e git_user_email="you@example.com"
 
 After success: run `exec zsh`, then ./doctor.sh.

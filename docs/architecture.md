@@ -23,7 +23,7 @@ Ubuntu CLI only. Procedures → [setup-stow.md](setup-stow.md).
 | node | `node` | fnm + Node LTS, pnpm, bun, cf |
 | tools | `tools`, `herdr`, `agent-browser` | everything else |
 | git | `git` | identity only (from `-e` vars or `gh api user`) |
-| docker | `docker` (opt-in, tagged `never`) | docker.io + compose v2 |
+| docker | `docker` | Docker Engine from Docker's apt repo + Compose/Buildx, `local` log driver; skipped on WSL with Docker Desktop |
 | dotfiles | `dotfiles`, `stow`, `claude` | `stow.sh restow` + managed JSON merge |
 
 ## Pin policy (`ansible/group_vars/all.yml`)

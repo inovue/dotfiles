@@ -24,7 +24,7 @@ Optional: `./setup.sh --bws-send-url 'https://send.bitwarden.com/#…'` — see 
 ./setup.sh --tags herdr
 ./setup.sh --tags agent-browser
 ./setup.sh --tags git            # identity from gh (after gh auth login)
-./setup.sh --tags docker         # opt-in; never runs in a plain ./setup.sh
+./setup.sh --tags docker         # Docker only; --skip-tags docker leaves it out
 ```
 
 ## Version pins
@@ -73,6 +73,13 @@ Apps that rewrite their own JSON settings: don't stow — put the keys in `manag
 | agent-browser | `./setup.sh --tags agent-browser`（[vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser)；ARM64 は CfT 手動取得、サーバは `--no-sandbox` 既定；公式 skill は `npx skills add … -g`） |
 | Bitwarden SM | [bws.md](bws.md) |
 | herdr | [herdr.md](herdr.md) |
+
+## Docker
+
+- WSL + Docker Desktop: 何も入れない（公式は同じ distro への Engine 併存を非推奨）。`docker` が無いときは Docker Desktop > Settings > Resources > WSL Integration を有効にする。
+- それ以外（OCI A1 など）: [公式手順](https://docs.docker.com/engine/install/ubuntu/)どおり Docker の apt リポジトリから入れる。Ubuntu 版（`docker.io` 等）は競合するため先に外す。`/var/lib/docker` のイメージとボリュームは残るが、稼働中のコンテナは止まる。
+- 初回は再ログインすると sudo なしで使える。docker グループは root 相当（外すなら `-e docker_add_user_to_group=false`）。
+- 公開ポートは ufw を素通りする。公開しないものは `127.0.0.1:5432:5432` のように書く。
 
 ## Smoke
 

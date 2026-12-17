@@ -59,6 +59,25 @@
           "https://github.com/mikefarah/yq/releases/download/v{{ yq_version }}/yq_linux_{{ go_arch }}"
         install -m 0755 "$tmp/yq" "{{ home }}/.local/bin/yq"
 
+# Terraform-compatible (MPL). Checksum comes from the release's SHA256SUMS.
+- name: Install OpenTofu
+  ansible.builtin.include_tasks:
+    file: "{{ playbook_dir }}/tasks/curl_installer.yml"
+  vars:
+    installer:
+      name: opentofu
+      pin: "{{ opentofu_version }}"
+      check: "{{ home }}/.local/bin/tofu version"
+      cmd: |
+        tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+        cd "$tmp"
+        base="https://github.com/opentofu/opentofu/releases/download/v{{ opentofu_version }}"
+        zip="tofu_{{ opentofu_version }}_linux_{{ go_arch }}.zip"
+        curl -fsSLO "$base/$zip"
+        curl -fsSL "$base/tofu_{{ opentofu_version }}_SHA256SUMS" | grep -F "  $zip" | sha256sum -c -
+        unzip -q -o "$zip" tofu
+        install -m 0755 tofu "{{ home }}/.local/bin/tofu"
+
 - name: Ensure apt keyrings directory exists
   become: true
   ansible.builtin.file:

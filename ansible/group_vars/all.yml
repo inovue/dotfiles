@@ -24,6 +24,7 @@ lazygit_version: "0.65.0"
 bws_version: "2.1.0"
 ast_grep_version: "0.45.3"
 yq_version: "4.55.1"
+opentofu_version: "1.13.11"
 
 # Official installers that accept a version
 starship_pin: "1.26.0"
@@ -48,6 +49,6 @@ claude_code_pin: "2.1.285"
 herdr_pin: "latest"
 flyctl_pin: "0.5.36"
 
-# Opt-in (not run by a plain ./setup.sh): ./setup.sh --tags docker
+# Docker Engine (apt; skipped when Docker Desktop provides it on WSL).
 # docker group membership is root-equivalent — agents in your shell inherit it.
 docker_add_user_to_group: true
