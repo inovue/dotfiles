@@ -18,7 +18,7 @@ Usage: ./setup.sh [step...]     (no arguments: every step, in this order)
   agent-browser  Chrome and the Claude skill for agent-browser
   genmedia       fal.ai CLI
   git            git identity from GitHub, gh-workspace (needs `gh auth login`)
-  secrets        Bitwarden Secrets Manager token (BWS_SEND_URL or prompt)
+  secrets        Bitwarden Secrets Manager token (hidden prompt)
 
   cleanup        list leftovers of removed tools; add --apply to remove them
 USAGE

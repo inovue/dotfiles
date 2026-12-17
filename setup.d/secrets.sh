@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Store the Bitwarden Secrets Manager access token for fnox (docs/secrets.md).
-# It arrives through a Bitwarden Send link, goes into 0600 files, and is never
-# exported to the shell. To replace it: rm ~/.config/inovue/bws-token, re-run.
+# Store this machine's Bitwarden Secrets Manager access token for fnox
+# (docs/secrets.md). It is pasted into a hidden prompt, checked, and written to
+# 0600 files; it never reaches the shell history, environment or arguments.
+# To replace it: rm ~/.config/inovue/bws-token, then re-run.
 set -euo pipefail
 umask 077
 dir="$HOME/.config/inovue"
@@ -9,32 +10,34 @@ token_file="$dir/bws-token" # read by the bws shim and fal skills
 fnox_file="$dir/fnox.toml"  # imported by ~/.config/fnox/config.toml
 mkdir -p "$dir"
 
-if [[ ! -s "$token_file" ]]; then
-  url="${BWS_SEND_URL:-}"
-  if [[ -z "$url" && -t 0 ]]; then read -rp "Bitwarden Send URL (Enter to skip): " url; fi
-  if [[ -z "$url" ]]; then
-    # fnox refuses to start when an imported file does not exist.
-    if [[ ! -e "$fnox_file" ]]; then echo "[secrets]" >"$fnox_file"; fi
-    echo "skipped; later: ./setup.sh secrets"
-    exit 0
-  fi
-  [[ "$url" =~ ^https://[^#]+#.+/.+$ ]] || { echo "error: not a Bitwarden Send URL" >&2; exit 1; }
-  token="$(BW_NOINTERACTION=true npx --yes @bitwarden/cli send receive "$url" 2>/dev/null | tr -d '[:space:]')" || true
-  [[ -n "$token" ]] || { echo "error: could not read the Send (expired or already used?)" >&2; exit 1; }
-  printf '%s\n' "$token" >"$token_file"
+token=""
+if [[ -s "$token_file" ]]; then
+  token="$(tr -d '[:space:]' <"$token_file")"
+elif [[ -t 0 ]]; then
+  echo "Create a token for this machine ($(uname -n)): https://vault.bitwarden.com"
+  echo "  Secrets Manager > Machine accounts > inovue-workstation > Access tokens"
+  read -rsp "Paste it here (hidden, Enter to skip): " token
+  echo
+  token="${token//[[:space:]]/}"
 fi
-chmod 600 "$token_file"
+if [[ -z "$token" ]]; then
+  # fnox refuses to start when an imported file does not exist.
+  if [[ ! -e "$fnox_file" ]]; then echo "[secrets]" >"$fnox_file"; fi
+  echo "skipped; later: ./setup.sh secrets"
+  exit 0
+fi
+[[ "$token" =~ ^0\.[A-Za-z0-9.:+/=_-]+$ ]] || { echo "error: not a bws access token (expected 0.…)" >&2; exit 1; }
 
-token="$(tr -d '[:space:]' <"$token_file")"
-[[ "$token" =~ ^[A-Za-z0-9.:+/=_-]+$ ]] || { echo "error: unexpected characters in $token_file" >&2; exit 1; }
-if grep -qsF "\"$token\"" "$fnox_file"; then
-  echo "fnox already configured"
+if [[ -s "$token_file" ]] && grep -qsF "\"$token\"" "$fnox_file"; then
+  echo "already configured"
   exit 0
 fi
 
+# Nothing is saved unless Bitwarden accepts the token.
+projects="$(BWS_ACCESS_TOKEN="$token" bws project list --output json)" \
+  || { echo "error: Bitwarden rejected the token; nothing was saved" >&2; exit 1; }
 project="${BWS_PROJECT_ID:-}"
 if [[ -z "$project" ]]; then
-  projects="$(BWS_ACCESS_TOKEN="$token" bws project list --output json)"
   if [[ "$(jq length <<<"$projects")" != 1 ]]; then
     echo "error: the token does not see exactly one project; choose with BWS_PROJECT_ID=<id>:" >&2
     jq -r '.[] | "  \(.id)  \(.name)"' <<<"$projects" >&2
@@ -44,6 +47,8 @@ if [[ -z "$project" ]]; then
 fi
 [[ "$project" =~ ^[A-Za-z0-9-]+$ ]] || { echo "error: invalid project id" >&2; exit 1; }
 
+printf '%s\n' "$token" >"$token_file"
+chmod 600 "$token_file"
 cat >"$fnox_file.tmp" <<TOML
 # Written by ./setup.sh secrets. env = false keeps these out of every command.
 [secrets]

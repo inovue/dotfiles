@@ -28,14 +28,11 @@ fnox exec -- true                                # 全キーが揃っている�
 
 ## 新しいマシン
 
-1. SM → **Machine accounts** → `inovue-workstation` でアクセストークンを発行する（`inovue-local-dev` の読み取りだけ、期限 90 日）
-2. トークンを Bitwarden **Send** に入れる（閲覧 1 回、期限 1 日以内）
-3. 新しいマシンで実行する
+1. [Bitwarden](https://vault.bitwarden.com) → **Secrets Manager** → **Machine accounts** → `inovue-workstation` → **Access tokens** で、そのマシン用のトークンを作る（名前はマシン名、期限 90 日）
+2. `./setup.sh secrets` を実行し、表示される入力欄に貼り付ける（画面には出ない）
+3. `fnox exec -- true` で確認する（何も出なければ OK）
 
-```bash
-BWS_SEND_URL="https://send.bitwarden.com/#XXXXX/YYYYY" ./setup.sh secrets
-fnox exec -- true   # 何も出なければ OK
-```
+トークンは**マシンごとに作り、使い回さない**。紛失や漏えいのとき、そのマシンの分だけ失効できる。マシンアカウントの権限は `inovue-local-dev` の読み取りだけにする。
 
 トークンは `~/.config/inovue/` の `bws-token`（fal skills と `bws` 用）と `fnox.toml`（fnox 用）に、権限 600 で保存される。シェルにも、実行するコマンドにも渡らない。見えるプロジェクトが1つでないときは `BWS_PROJECT_ID=<id>` を付ける。
 
