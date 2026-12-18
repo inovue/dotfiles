@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Uninstall what this repo used to provision: dropped tools (gcloud, slack-cli,
-# wrangler, hunk, glow, glab, eza, rtk, ...), copies that mise replaced, broken links.
+# wrangler, hunk, glow, glab, rtk, ...), apt or ~/.local/bin copies that mise replaced, broken links.
 #
 # Usage:
 #   ./setup.sh cleanup           # dry run: list what would go

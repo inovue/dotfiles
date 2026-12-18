@@ -1,6 +1,6 @@
 # herdr
 
-[herdr](https://herdr.dev) ターミナルマルチプレクサ。本体は mise、設定は `home/`。
+[herdr](https://herdr.dev) はコーディングエージェント向けのターミナルマルチプレクサ。Windows Terminal から直接 SSH するとき用で、Orca の中では使わない（Orca が同じ役割を持つ）。本体は mise、設定は `home/`。
 
 ## 設定
 
@@ -47,4 +47,4 @@
 | `Shift+H/J/K/L` | ペイン swap |
 | `Shift+R` | reload config |
 
-画像表示（`kitty_graphics = true` 済み）には、外側ターミナルの kitty graphics 対応が必要（Kitty / Ghostty / WezTerm 等）。
+画像表示（`kitty_graphics = true` 済み）には、外側のターミナルが kitty graphics に対応している必要がある（Kitty、Ghostty、WezTerm など。Windows Terminal は非対応）。
