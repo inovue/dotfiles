@@ -1,0 +1,1 @@
+../../../.agents/skills/japanese-web/SKILL.md

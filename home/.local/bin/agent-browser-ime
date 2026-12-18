@@ -1,0 +1,51 @@
+#!/usr/bin/env node
+// agent-browser-ime [--session name] <text>
+// Types text into the focused element of agent-browser's current tab the way a
+// Japanese IME does: compositionstart/update, then a commit (compositionend).
+// For inputs that ignore `fill`/`type` because they wait for the IME to commit.
+import { execFileSync } from "node:child_process";
+
+const args = process.argv.slice(2);
+const s = args.indexOf("--session");
+const session = s >= 0 ? args.splice(s, 2)[1] : undefined;
+const text = args.join(" ");
+if (!text) {
+  console.error("usage: agent-browser-ime [--session name] <text>   (focus the field first)");
+  process.exit(2);
+}
+const ab = (...a) =>
+  execFileSync("agent-browser", [...(session ? ["--session", session] : []), ...a], { encoding: "utf8" }).trim();
+
+const url = JSON.parse(ab("eval", "location.href"));
+const ws = new WebSocket(ab("get", "cdp-url"));
+let id = 0;
+const pending = new Map();
+const send = (method, params = {}, sessionId) =>
+  new Promise((resolve, reject) => {
+    pending.set(++id, { resolve, reject });
+    ws.send(JSON.stringify({ id, method, params, sessionId }));
+  });
+ws.onmessage = (m) => {
+  const d = JSON.parse(m.data);
+  const p = pending.get(d.id);
+  if (!p) return;
+  pending.delete(d.id);
+  d.error ? p.reject(new Error(d.error.message)) : p.resolve(d.result);
+};
+ws.onopen = async () => {
+  try {
+    const { targetInfos } = await send("Target.getTargets");
+    const pages = targetInfos.filter((t) => t.type === "page");
+    const page = pages.find((t) => t.url === url) ?? pages[0];
+    if (!page) throw new Error("no open page");
+    const { sessionId } = await send("Target.attachToTarget", { targetId: page.targetId, flatten: true });
+    for (let i = 1; i <= text.length; i++) {
+      await send("Input.imeSetComposition", { text: text.slice(0, i), selectionStart: i, selectionEnd: i }, sessionId);
+    }
+    await send("Input.insertText", { text }, sessionId);
+    ws.close();
+  } catch (e) {
+    console.error(`error: ${e.message}`);
+    process.exit(1);
+  }
+};

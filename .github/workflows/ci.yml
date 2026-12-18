@@ -53,5 +53,14 @@ jobs:
           agent-browser get text p | grep '直骨角 日本語'
           agent-browser fill '#q' 'こんにちは、東京都'
           agent-browser eval 'document.querySelector("#q").value' | grep 'こんにちは、東京都'
-          agent-browser screenshot "$RUNNER_TEMP/ja.png"
+          # Shift_JIS without a declaration is detected
+          printf '<p>直骨角 日本語</p>' | iconv -f UTF-8 -t SHIFT_JIS >"$RUNNER_TEMP/sjis.html"
+          agent-browser open "file://$RUNNER_TEMP/sjis.html"
+          agent-browser get text p | grep '直骨角 日本語'
+          # inputs that wait for the IME to commit
+          printf '<meta charset="utf-8"><input id="b"><script>b.addEventListener("compositionend", () => document.title = b.value)</script>' >"$RUNNER_TEMP/ime.html"
+          agent-browser open "file://$RUNNER_TEMP/ime.html"
+          agent-browser click '#b'
+          agent-browser-ime '東京都'
+          agent-browser get title | grep '東京都'
           agent-browser close

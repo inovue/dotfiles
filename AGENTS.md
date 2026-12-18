@@ -31,7 +31,7 @@ Verify with `./doctor.sh` (a full `./setup.sh` runs it at the end). Shared outpu
 ## Good to know
 
 - `.zshrc` returns early for coding agents (`CLAUDECODE`, `AGENT_SHELL`); PATH is set in `.zshenv`.
-- The agents' browser (agent-browser) runs in Japanese: `--lang`/`--accept-lang` in `home/.agent-browser/config.json`, Noto CJK JP first in `home/.config/fontconfig/fonts.conf`. CI checks both.
+- The agents' browser (agent-browser) runs in Japanese: `--lang`/`--accept-lang` in `home/.agent-browser/config.json`, Noto CJK JP first in `home/.config/fontconfig/fonts.conf`. For inputs that wait for the IME, `agent-browser-ime` types like a Japanese keyboard; the `japanese-web` skill (`home/.agents/skills/`, linked for Claude and Antigravity) tells agents when to use it. CI checks all of this on both architectures.
 - `cf` in mise is Cloud Foundry; Cloudflare's CLI is `npm:cf`.
 - `merge/` adds to lists and keeps unknown keys. Deleting a key there does not remove it from the machine.
 - Steps must be safe to re-run. Docs: [setup](docs/setup.md), [secrets](docs/secrets.md), [herdr](docs/herdr.md).
