@@ -259,7 +259,9 @@ else
   fix fail "Open a new shell so PATH comes from home/.zshenv" "exec zsh"
 fi
 
-agent_out="$(CLAUDECODE=1 zsh -ic 'alias cd ls cat grep 2>/dev/null; print -r -- "BWS=${BWS_ACCESS_TOKEN:+set}"' 2>/dev/null)"
+# Two ways .zshrc recognises an agent: CLAUDECODE, or no terminal at all (any agent).
+agent_probe='alias cd ls cat grep 2>/dev/null; print -r -- "BWS=${BWS_ACCESS_TOKEN:+set}"'
+agent_out="$(CLAUDECODE=1 zsh -ic "$agent_probe" </dev/null 2>/dev/null; env -u CLAUDECODE -u AGENT_SHELL zsh -ic "$agent_probe" </dev/null 2>/dev/null)"
 leaks=()
 [[ -n "${BWS_ACCESS_TOKEN:-}" ]] && leaks+=("token exported in this shell")
 grep -q 'BWS=set' <<<"$agent_out" && leaks+=("token exported to agents")

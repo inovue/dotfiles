@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Start from the newest releases: update mise, then bump every pinned version in
-# this repo (mise tools, genmedia, gh-workspace) and re-lock. The steps after this
+# this repo (mise tools, genmedia, gh-workspace) and re-lock; update zsh plugins. The steps after this
 # install exactly those versions. Review the diff and commit it.
 set -euo pipefail
 # shellcheck source=setup.d/_ui.sh
@@ -51,6 +51,12 @@ bump_step() { # file VAR owner/repo
 }
 bump_step genmedia.sh GENMEDIA_VERSION fal-ai-community/genmedia-cli
 bump_step git.sh GH_WORKSPACE_VERSION inovue/gh-workspace
+
+# zsh plugins are unpinned: move them to their newest commits. On a new machine
+# sheldon is not installed yet, and its first run fetches the newest anyway.
+if command -v sheldon >/dev/null 2>&1 && [[ -e "$HOME/.config/sheldon/plugins.toml" ]]; then
+  sheldon lock --update
+fi
 
 if [[ ${#changed[@]} -eq 0 ]]; then
   echo "every pinned version is the newest"

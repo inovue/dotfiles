@@ -1,4 +1,5 @@
 # Order matters: completions -> compinit -> fzf-tab -> widget-wrapping plugins.
+# Unpinned: `./setup.sh update` moves every plugin to its newest commit.
 shell = "zsh"
 
 [plugins.zsh-completions]
@@ -9,7 +10,6 @@ inline = "autoload -Uz compinit && compinit"
 
 [plugins.fzf-tab]
 github = "Aloxaf/fzf-tab"
-tag = "v1.3.0"
 
 [plugins.zsh-autosuggestions]
 github = "zsh-users/zsh-autosuggestions"

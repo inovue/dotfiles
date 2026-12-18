@@ -2,12 +2,13 @@
 # directories ahead of the secret shims, and shims follow .nvmrc etc. anyway.
 
 # ----------------------------------------
-# Coding agents stop here: Claude Code (CLAUDECODE) or anything exporting
-# AGENT_SHELL=1.
+# Coding agents stop here: Claude Code (CLAUDECODE), anything exporting
+# AGENT_SHELL=1, and any interactive shell with no terminal on either end
+# (how agents snapshot a shell; a person always has one).
 # They get plain POSIX tools — no `cd`→zoxide fuzzy jumps,
 # no prompt/plugin startup cost in their shell snapshots.
 # ----------------------------------------
-if [[ -n "${CLAUDECODE:-}${AGENT_SHELL:-}" ]]; then
+if [[ -n "${CLAUDECODE:-}${AGENT_SHELL:-}" ]] || [[ ! -t 0 && ! -t 1 ]]; then
   return 0
 fi
 
@@ -51,6 +52,21 @@ fi
 # ----------------------------------------
 # Tool Initializations
 # ----------------------------------------
+# Ctrl+R history, Ctrl+T files, Alt+C cd. Tab completion is fzf-tab (sheldon).
+[ -f /usr/share/doc/fzf/examples/key-bindings.zsh ] && source /usr/share/doc/fzf/examples/key-bindings.zsh
+
+# uv's completion as a cached file: generating it on every start costs ~0.1 s.
+# Rebuilt when the tool versions change. compinit (in sheldon) picks it up.
+if command -v uv >/dev/null 2>&1; then
+  _uv_comp="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/completions/_uv"
+  _mise_cfg="$HOME/.config/mise/config.toml"
+  if [[ ! -s "$_uv_comp" || "$_uv_comp" -ot "${_mise_cfg:A}" ]]; then
+    mkdir -p "${_uv_comp:h}" && uv generate-shell-completion zsh >|"$_uv_comp"
+  fi
+  fpath=("${_uv_comp:h}" $fpath)
+  unset _uv_comp _mise_cfg
+fi
+
 if command -v sheldon >/dev/null 2>&1; then
   eval "$(sheldon source)"
 fi
@@ -63,9 +79,3 @@ if command -v zoxide >/dev/null 2>&1; then
   eval "$(zoxide init zsh --cmd cd)"
 fi
 
-if command -v uv >/dev/null 2>&1; then
-  eval "$(uv generate-shell-completion zsh)"
-fi
-
-# Ctrl+R history, Ctrl+T files, Alt+C cd. Tab completion is fzf-tab (sheldon).
-[ -f /usr/share/doc/fzf/examples/key-bindings.zsh ] && source /usr/share/doc/fzf/examples/key-bindings.zsh
