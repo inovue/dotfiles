@@ -87,6 +87,22 @@ checksum = "sha256:96fb94108eed872ff623ed39007d6b5699a83a5d0086fcfba84921c18145e
 url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-x64-musl-baseline.zip"
 url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/766783603"
 
+[[tools.carapace]]
+version = "1.8.6"
+backend = "aqua:carapace-sh/carapace-bin"
+specifiers = ["1.8.6"]
+
+[tools.carapace."platforms.linux-arm64"]
+checksum = "sha256:38757844ffcecb792767d66a68479711997400c36b7b8bc94686dd608b26683d"
+checksum_source = "mise-versions"
+url = "https://github.com/carapace-sh/carapace-bin/releases/download/v1.8.6/carapace-bin_1.8.6_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/carapace-sh/carapace-bin/releases/assets/841885029"
+
+[tools.carapace."platforms.linux-x64"]
+checksum = "sha256:d9e4b66ff3085a92637baa77f5543f3e1d1344414e0c1086871e9cd4645532ae"
+url = "https://github.com/carapace-sh/carapace-bin/releases/download/v1.8.6/carapace-bin_1.8.6_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/carapace-sh/carapace-bin/releases/assets/841885035"
+
 [[tools.codex]]
 version = "0.178.0"
 backend = "aqua:openai/codex"
@@ -137,6 +153,22 @@ checksum = "sha256:d5fdcf4c3a99918ae9dbf4fbfae4d3e047826b562fc8aeb06b35169f8bd8e
 url = "https://github.com/jdx/fnox/releases/download/v1.53.0/fnox-x86_64-unknown-linux-gnu.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/fnox/.github/workflows/release.yml"
 repository_ids = { repository = "1078762196" }
+
+[[tools.fzf]]
+version = "0.76.0"
+backend = "aqua:junegunn/fzf"
+specifiers = ["0.76.0"]
+
+[tools.fzf."platforms.linux-arm64"]
+checksum = "sha256:1c392676742a34bbadbfd8d8b5223836016a6da9afdc35e6785e32d57d5e85b4"
+checksum_source = "mise-versions"
+url = "https://github.com/junegunn/fzf/releases/download/v0.76.0/fzf-0.76.0-linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/junegunn/fzf/releases/assets/879720977"
+
+[tools.fzf."platforms.linux-x64"]
+checksum = "sha256:7eb7b8db41cd3d996979cc816e79221613aa841ab895943b4156fca44177d4a5"
+url = "https://github.com/junegunn/fzf/releases/download/v0.76.0/fzf-0.76.0-linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/junegunn/fzf/releases/assets/879721166"
 
 [[tools.github-cli]]
 version = "2.108.0"

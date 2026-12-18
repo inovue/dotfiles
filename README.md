@@ -15,6 +15,17 @@ exec zsh
 
 その後のログイン: `claude`、`codex login`、`opencode auth login`、`agy`、`gh auth login`、`fly auth login`、`cf auth login`、`modal token new`。`./doctor.sh --login` で順に案内される。
 
+## シェルの操作
+
+| キー | 動作 |
+| --- | --- |
+| `Tab` | 補完を fzf で選ぶ（ファイルとフォルダは右に中身のプレビュー、`<` `>` でグループ切替） |
+| `Ctrl+R` | 履歴を検索（`?` で長いコマンドを全文表示） |
+| `Ctrl+T` / `Alt+C` | ファイルを選んで挿入 / フォルダを選んで移動 |
+| `→` | 薄く出ている候補（履歴か補完から）を確定 |
+| `Ctrl+←` `Ctrl+→` / `Ctrl+W` | 単語単位で移動 / 削除（`/` `.` `-` で区切る） |
+| フォルダ名だけ入力 | そこへ移動（`cd` は zoxide なので、名前の一部でも飛べる） |
+
 ## フォルダ
 
 ```text

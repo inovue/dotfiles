@@ -5,8 +5,36 @@ shell = "zsh"
 [plugins.zsh-completions]
 github = "zsh-users/zsh-completions"
 
+# Full check of completion files at most once a day; otherwise reuse the dump
+# (the check costs ~0.15 s per start).
 [plugins.compinit]
-inline = "autoload -Uz compinit && compinit"
+inline = """
+autoload -Uz compinit
+_fresh_dump=(${ZDOTDIR:-$HOME}/.zcompdump(N.mh-24)) # written in the last 24 h
+if (( $#_fresh_dump )); then
+  compinit -C
+else
+  compinit && touch ${ZDOTDIR:-$HOME}/.zcompdump # compinit leaves it as is when nothing changed
+fi
+unset _fresh_dump
+"""
+
+# Argument completion for 1000+ commands (gh, docker, mise, uv, pnpm, ...).
+# Commands it does not know use their own zsh, fish or bash completion.
+[plugins.carapace]
+inline = """
+# Cached: generating it costs ~0.15 s; rebuilt when the tool versions change.
+if command -v carapace >/dev/null 2>&1; then
+  export CARAPACE_BRIDGES='zsh,fish,bash'
+  _carapace_init=${XDG_CACHE_HOME:-$HOME/.cache}/zsh/carapace.zsh
+  _mise_cfg=$HOME/.config/mise/config.toml
+  if [[ ! -s $_carapace_init || $_carapace_init -ot ${_mise_cfg:A} ]]; then
+    mkdir -p ${_carapace_init:h} && carapace _carapace zsh >| $_carapace_init
+  fi
+  source $_carapace_init
+  unset _carapace_init _mise_cfg
+fi
+"""
 
 [plugins.fzf-tab]
 github = "Aloxaf/fzf-tab"

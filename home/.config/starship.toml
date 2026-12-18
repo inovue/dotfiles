@@ -1,4 +1,34 @@
-# Starship Configuration
+# One line: where you are, git, then only what needs attention.
+# Plain symbols, so it reads right without a Nerd Font.
 add_newline = false
-[line_break]
-disabled = true
+format = "$username$hostname$directory$git_branch$git_state$git_status$jobs$cmd_duration$status$character"
+
+[username]
+format = "[$user]($style)@" # shown over SSH or as root
+
+[hostname]
+format = "[$hostname]($style) " # shown over SSH (OCI A1, ...)
+
+[directory]
+truncation_length = 4
+truncate_to_repo = true
+read_only = " ro"
+
+[git_branch]
+format = "[$branch]($style) "
+symbol = ""
+
+[git_status]
+format = '([$all_status$ahead_behind]($style) )'
+
+[cmd_duration]
+min_time = 2_000 # only commands that took 2 s or more
+format = "[$duration]($style) "
+
+[status]
+disabled = false # exit code of a failed command
+format = "[$status]($style) "
+symbol = ""
+
+[jobs]
+symbol = "bg "

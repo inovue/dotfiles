@@ -64,3 +64,10 @@ jobs:
           agent-browser-ime '東京都'
           agent-browser get title | grep '東京都'
           agent-browser close
+      - name: interactive zsh starts cleanly
+        run: |
+          # `script` gives zsh a terminal, like a person's; the first start fetches the plugins.
+          script -qec "zsh -i -c exit" /dev/null
+          out="$(script -qec "zsh -i -c exit" /dev/null | tr -d '\r')"
+          [ -z "$out" ] || { echo "zsh printed on start:"; echo "$out"; exit 1; }
+          script -qec "zsh -i -c 'print \${_comps[gh]} \$(bindkey \"^I\")'" /dev/null | grep -q '_carapace_completer.*fzf-tab-complete'
