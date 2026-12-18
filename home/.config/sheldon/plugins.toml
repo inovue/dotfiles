@@ -9,12 +9,16 @@ github = "zsh-users/zsh-completions"
 # (the check costs ~0.15 s per start).
 [plugins.compinit]
 inline = """
-autoload -Uz compinit
+autoload -Uz compinit compaudit
 _fresh_dump=(${ZDOTDIR:-$HOME}/.zcompdump(N.mh-24)) # written in the last 24 h
 if (( $#_fresh_dump )); then
   compinit -C
 else
-  compinit && touch ${ZDOTDIR:-$HOME}/.zcompdump # compinit leaves it as is when nothing changed
+  # Group-writable folders (umask 002 on Ubuntu and CI) would make compinit stop
+  # and ask: tighten our own, skip anyone else's (-i).
+  for _d in $(compaudit 2>/dev/null); do [[ -O $_d ]] && chmod go-w -- $_d; done
+  unset _d
+  compinit -i && touch ${ZDOTDIR:-$HOME}/.zcompdump # compinit leaves it as is when nothing changed
 fi
 unset _fresh_dump
 """
