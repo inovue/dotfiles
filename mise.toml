@@ -10,6 +10,7 @@ login_shell = "/usr/bin/zsh"
 "~" = { source = "home", mode = "symlink-each" }
 
 [bootstrap.packages]
+# CLI tools
 "apt:zsh" = "latest"
 "apt:git" = "latest"
 "apt:git-delta" = "latest"
@@ -25,7 +26,7 @@ login_shell = "/usr/bin/zsh"
 "apt:ffmpeg" = "latest"
 "apt:imagemagick" = "latest" # v7 (`magick`) on 26.04, v6 (`convert`) on 24.04
 "apt:libatomic1" = "latest"
-# agent-browser (Chrome for Testing) runtime
+# Chrome runtime (for agent-browser)
 "apt:fonts-liberation" = "latest"
 "apt:fonts-noto-cjk" = "latest"
 "apt:fonts-noto-color-emoji" = "latest"

@@ -11,14 +11,13 @@ sudo のパスワードは必要になったときに端末で聞かれる。
 - プロジェクトに `.nvmrc` / `.node-version` / `mise.toml` があれば、そのフォルダではその版が使われる。
 - Claude Code だけは自分で更新するので固定しない。
 
-## ツールの更新
+## ツールの版
 
-1. `home/.config/mise/config.toml` の版を変える
-2. `./setup.sh mise`
-3. `mise lock --global`（x86_64 と arm64 の URL とチェックサムを `mise.lock` に記録）
-4. `./doctor.sh` の後、`config.toml`、`mise.lock`、`locks/` をまとめてコミットする
+引数なしの `./setup.sh` は、最初の `update` で固定版をすべて最新にしてから入れる（mise 本体、`config.toml` のツール、`setup.d/` の genmedia と gh-workspace）。`mise.lock` も更新される。終わったら差分を確認してコミットする。
 
-新しい版の確認は `mise outdated --bump`。mise 自体の版は `setup.d/mise.sh` にある。
+- 最新にせず、固定版のまま入れる: `./setup.sh mise link ...` のように手順を指定する（CI はこちら）
+- 最新にするだけ: `./setup.sh update`
+- ツールを足す: `home/.config/mise/config.toml` の `# 見出し` の下に書き（doctor はこの見出しごとに表示する）、`./setup.sh update mise`
 
 ## リンクの衝突
 

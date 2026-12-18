@@ -11,25 +11,27 @@ Human onboarding: [README.md](README.md).
 | --- | --- | --- |
 | A config file | `home/<path>` (symlinked) | nothing; new files: `./setup.sh link` |
 | Keys in JSON the app also writes (`~/.claude/settings.json`) | `merge/<path>` | `./setup.sh link` |
-| CLI tool or its version | `home/.config/mise/config.toml` | `./setup.sh mise`, then `mise lock --global` |
-| apt package, login shell | `mise.toml` | `./setup.sh mise` |
+| CLI tool | `home/.config/mise/config.toml`, under a `# heading` (doctor groups by it) | `./setup.sh update mise` |
+| Tool versions | nothing: a full `./setup.sh` bumps every pin to the newest release first (`setup.d/update.sh`) | commit the diff |
+| apt package, login shell | `mise.toml`, under a `# heading` | `./setup.sh mise` |
 | Anything mise cannot declare | `setup.d/<step>.sh`, listed in `STEPS` in `setup.sh` | `./setup.sh <step>` |
 | API key | name in `home/.config/fnox/config.toml`, value in Bitwarden SM | nothing |
 | CLI that needs an API key | shim in `home/.local/share/dotfiles/shims/` | `./setup.sh link` |
 
-Verify with `./doctor.sh`. CI lints and runs a real setup on both architectures.
+Verify with `./doctor.sh` (a full `./setup.sh` runs it at the end). Shared output helpers: `setup.d/_ui.sh`; a step reports a follow-up with `setup_note "what" "command"`. CI lints and runs a real setup on both architectures.
 
 ## Do not
 
 - Export secrets or `BWS_ACCESS_TOKEN` in shell rc files, or print secret values — use `fnox exec --only KEY -- cmd` / shims ([docs/secrets.md](docs/secrets.md))
 - Hand-edit or `ln` files in `$HOME` that the repo owns — edit `home/`
 - Put `~/.claude/settings.json` in `home/` (Claude rewrites it) — use `merge/`
-- Add a tool without a pinned version, or one without a build for both architectures
+- Add a tool without a pinned version (`update` bumps pins; it cannot bump `latest`), or one without a build for both architectures
 - Add `mise activate` to the shell: tool directories would shadow the secret shims
 
 ## Good to know
 
 - `.zshrc` returns early for coding agents (`CLAUDECODE`, `AGENT_SHELL`); PATH is set in `.zshenv`.
+- The agents' browser (agent-browser) runs in Japanese: `--lang`/`--accept-lang` in `home/.agent-browser/config.json`, Noto CJK JP first in `home/.config/fontconfig/fonts.conf`. CI checks both.
 - `cf` in mise is Cloud Foundry; Cloudflare's CLI is `npm:cf`.
 - `merge/` adds to lists and keeps unknown keys. Deleting a key there does not remove it from the machine.
 - Steps must be safe to re-run. Docs: [setup](docs/setup.md), [secrets](docs/secrets.md), [herdr](docs/herdr.md).

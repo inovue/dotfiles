@@ -4,6 +4,8 @@
 # 0600 files; it never reaches the shell history, environment or arguments.
 # To replace it: rm ~/.config/dotfiles/bws-token, then re-run.
 set -euo pipefail
+# shellcheck source=setup.d/_ui.sh
+. "$ROOT/setup.d/_ui.sh"
 umask 077
 dir="$HOME/.config/dotfiles"
 token_file="$dir/bws-token" # read by fal skills
@@ -28,6 +30,7 @@ if [[ -z "$token" ]]; then
   # fnox refuses to start when an imported file does not exist.
   if [[ ! -e "$fnox_file" ]]; then echo "[secrets]" >"$fnox_file"; fi
   echo "skipped; later: ./setup.sh secrets"
+  setup_note "Store a Bitwarden token" "./setup.sh secrets"
   exit 0
 fi
 [[ "$token" =~ ^0\.[A-Za-z0-9.:+/=_-]+$ ]] || { echo "error: not a bws access token (expected 0.…)" >&2; exit 1; }

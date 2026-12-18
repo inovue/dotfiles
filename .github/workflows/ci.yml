@@ -39,7 +39,19 @@ jobs:
       - name: tools start
         run: |
           export PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:$PATH"
-          for t in fnox node pnpm bun uv starship zoxide sheldon lazygit herdr rtk cf flyctl tofu yq ast-grep runpodctl modal agent-browser; do
+          for t in fnox node pnpm bun uv starship zoxide sheldon lazygit herdr rtk cf flyctl tofu yq ast-grep runpodctl modal agent-browser codex opencode agy; do
             echo "== $t"
             case "$t" in flyctl | tofu) "$t" version ;; *) "$t" --version ;; esac
           done
+      - name: browser handles Japanese pages
+        run: |
+          export PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:$PATH"
+          fc-match 'sans-serif:lang=ja' | grep 'Noto Sans CJK JP'
+          printf '<meta charset="utf-8"><p>直骨角 日本語</p><input id="q">' >"$RUNNER_TEMP/ja.html"
+          agent-browser open "file://$RUNNER_TEMP/ja.html"
+          agent-browser eval 'navigator.language' | grep ja-JP
+          agent-browser get text p | grep '直骨角 日本語'
+          agent-browser fill '#q' 'こんにちは、東京都'
+          agent-browser eval 'document.querySelector("#q").value' | grep 'こんにちは、東京都'
+          agent-browser screenshot "$RUNNER_TEMP/ja.png"
+          agent-browser close

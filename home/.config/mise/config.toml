@@ -1,43 +1,37 @@
-# Tools available everywhere. To upgrade: change a version, then ./setup.sh mise && mise lock --global
+# Tools available everywhere, grouped by "# heading" (doctor.sh shows each group). A full ./setup.sh bumps these to the newest releases first (setup.d/update.sh).
 [settings]
 idiomatic_version_file_enable_tools = ["node"] # follow .nvmrc / .node-version
 lockfile_platforms = ["linux-x64", "linux-arm64"]
 
 [tools]
 # shell
-starship = "1.26.0"
-zoxide = "0.10.0"
-sheldon = "0.8.5"
+starship = "1.28.0"
+zoxide = "0.11.0"
+sheldon = "0.8.6"
 herdr = "0.9.5"
 # web development
 node = "26.15.0"
-pnpm = "12.6.0"
-bun = "1.4.2"
-uv = "0.12.18"
+pnpm = "12.29.0"
+bun = "1.4.5"
+uv = "0.13.17"
 yq = "4.55.1"
-lazygit = "0.65.0"
+lazygit = "0.68.0"
 github-cli = "2.108.0"
+"github:ast-grep/ast-grep" = { version = "0.51.4", filter_bins = ["ast-grep"] } # GitHub build, ast-grep only: its `sg` alias would shadow /usr/bin/sg
 # cloud
 "npm:cf" = "1.1.0" # Cloudflare. Plain `cf` in mise is Cloud Foundry.
 flyctl = "0.5.36"
 opentofu = "1.13.11"
-"pypi:modal" = { version = "1.5.5", uvx_args = "--python 3.12" }
-# agents and secrets
-rtk = "0.48.0"
-agent-browser = "0.38.1"
+"pypi:modal" = { version = "1.7.1", uvx_args = "--python 3.12" }
+"github:runpod/runpodctl" = { version = "3.2.0", bin = "runpodctl", platforms = { linux-x64 = { asset_pattern = "runpodctl-linux-amd64" }, linux-arm64 = { asset_pattern = "runpodctl-linux-arm64" } } }
+# coding agents (Claude Code updates itself: setup.d/claude.sh)
+codex = "0.178.0"
+opencode = "2.5.1"
+agy = "1.5.32" # Antigravity CLI
+# agent helpers
+rtk = "1.4.0"
+agent-browser = "0.45.1"
+# secrets
 fnox = "1.53.0"
 bitwarden-secrets-manager = "2.1.0" # bws, used by fnox
 
-[tools."github:runpod/runpodctl"]
-version = "3.2.0"
-bin = "runpodctl"
-
-[tools."github:runpod/runpodctl".platforms]
-linux-x64 = { asset_pattern = "runpodctl-linux-amd64" }
-linux-arm64 = { asset_pattern = "runpodctl-linux-arm64" }
-
-# From GitHub so that only `ast-grep` is exposed: its `sg` alias would shadow
-# Ubuntu's /usr/bin/sg.
-[tools."github:ast-grep/ast-grep"]
-version = "0.45.3"
-filter_bins = ["ast-grep"]

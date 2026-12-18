@@ -3,6 +3,8 @@
 # Asks on the first setup and on `./setup.sh git`. Without a terminal, set
 # GIT_NAME and GIT_EMAIL.
 set -euo pipefail
+# shellcheck source=setup.d/_ui.sh
+. "$ROOT/setup.d/_ui.sh"
 GH_WORKSPACE=inovue/gh-workspace # public extension, not tied to your account
 GH_WORKSPACE_VERSION=0.1.3
 
@@ -69,6 +71,7 @@ fi
 
 if [[ -z "$name" || -z "$email" ]]; then
   echo "git identity not set; later: ./setup.sh git"
+  setup_note "Set your git name and email" "./setup.sh git"
   exit 0
 fi
 git config --global user.name "$name"

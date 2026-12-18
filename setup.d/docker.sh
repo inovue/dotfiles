@@ -3,6 +3,8 @@
 #   https://docs.docker.com/engine/install/ubuntu/
 #   https://docs.docker.com/engine/install/linux-postinstall/
 set -euo pipefail
+# shellcheck source=setup.d/_ui.sh
+. "$ROOT/setup.d/_ui.sh"
 
 # Docker says not to install Engine in a WSL distro that Desktop integrates with.
 if grep -qi microsoft /proc/sys/kernel/osrelease; then
@@ -66,5 +68,6 @@ user="$(id -un)"
 if [[ "${DOCKER_GROUP:-1}" == 1 ]] && ! id -nG "$user" | grep -qw docker; then
   sudo usermod -aG docker "$user"
   echo "Added $user to the docker group; log in again to use docker without sudo."
+  setup_note "Log in again to use docker without sudo"
 fi
 docker --version
