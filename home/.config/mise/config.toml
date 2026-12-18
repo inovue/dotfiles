@@ -29,7 +29,6 @@ codex = "0.178.0"
 opencode = "2.5.1"
 agy = "1.5.32" # Antigravity CLI
 # agent helpers
-rtk = "1.4.0"
 agent-browser = "0.45.1"
 # secrets
 fnox = "1.53.0"

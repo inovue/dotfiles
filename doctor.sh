@@ -205,10 +205,10 @@ else
   fix fail "Link home/ into ~ (a real file in the way is reported, not replaced)" "./setup.sh link"
 fi
 
-if grep -q 'rtk hook claude' "$HOME/.claude/settings.json" 2>/dev/null; then
+if grep -q 'Bash(fnox get \*)' "$HOME/.claude/settings.json" 2>/dev/null; then
   ui_row ok "Claude settings" "merge/.claude/settings.json is merged"
 else
-  ui_row fail "Claude settings" "${RED}RTK hook missing${N}"
+  ui_row fail "Claude settings" "${RED}secret deny rules missing${N}"
   fix fail "Merge Claude settings" "./setup.sh link"
 fi
 

@@ -318,23 +318,6 @@ specifiers = ["1.7.1"]
 [tools."pypi:modal".options]
 uvx_args = "--python 3.12"
 
-[[tools.rtk]]
-version = "1.4.0"
-backend = "aqua:rtk-ai/rtk"
-specifiers = ["1.4.0"]
-
-[tools.rtk."platforms.linux-arm64"]
-checksum = "sha256:cc57c1abe7d087bbcc161143d77551f1040ca07012d94d934d13f9db4f5c09f6"
-checksum_source = "mise-versions"
-url = "https://github.com/rtk-ai/rtk/releases/download/v1.4.0/rtk-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/rtk-ai/rtk/releases/assets/889513708"
-
-[tools.rtk."platforms.linux-x64"]
-checksum = "sha256:de84bd34266d0bcf78b7a33c94e603611ad29df3eacf8cc24cec411466d141c9"
-checksum_source = "mise-versions"
-url = "https://github.com/rtk-ai/rtk/releases/download/v1.4.0/rtk-x86_64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/rtk-ai/rtk/releases/assets/889513705"
-
 [[tools.sheldon]]
 version = "0.8.6"
 backend = "aqua:rossmacarthur/sheldon"

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Uninstall what this repo used to provision: dropped tools (gcloud, slack-cli,
-# wrangler, hunk, glow, glab, eza, ...), copies that mise replaced, broken links.
+# wrangler, hunk, glow, glab, eza, rtk, ...), copies that mise replaced, broken links.
 #
 # Usage:
 #   ./setup.sh cleanup           # dry run: list what would go
@@ -67,7 +67,7 @@ remove "$HOME/.config/inovue/tool-pins"
 
 # Copies from before mise, each only once mise provides the replacement.
 shims="$HOME/.local/share/mise/shims"
-for t in zoxide sheldon ast-grep yq uv uvx rtk herdr runpodctl tofu; do
+for t in zoxide sheldon ast-grep yq uv uvx herdr runpodctl tofu; do
   if [[ -e "$shims/$t" ]]; then remove "$HOME/.local/bin/$t"; fi
 done
 for t in starship lazygit bws; do
@@ -77,6 +77,17 @@ if [[ -e "$shims/modal" ]]; then remove "$HOME/.local/share/uv/tools/modal"; rem
 if [[ -e "$shims/node" ]]; then remove "$HOME/.local/share/fnm"; fi
 if [[ -e "$shims/bun" ]]; then remove "$HOME/.bun/bin"; remove "$HOME/.bun/_bun"; fi
 if [[ -e "$shims/flyctl" ]]; then remove "$HOME/.fly/bin"; fi
+
+# rtk (dropped). merge/ only adds keys, so its Claude hook has to be taken out here.
+remove_rtk_hook() {
+  local f="$HOME/.claude/settings.json"
+  jq '.hooks.PreToolUse |= map(.hooks |= map(select(.command != "rtk hook claude")) | select(.hooks | length > 0))
+      | if .hooks.PreToolUse == [] then del(.hooks.PreToolUse) else . end
+      | if .hooks == {} then del(.hooks) else . end' "$f" >"$f.tmp" && mv "$f.tmp" "$f"
+}
+if grep -qs 'rtk hook claude' "$HOME/.claude/settings.json"; then run remove_rtk_hook; fi
+remove "$HOME/.local/bin/rtk"
+if [[ -d "$HOME/.local/share/mise/installs/rtk" ]]; then run mise uninstall --all rtk; fi
 
 # Broken links into this repo (files that moved or were deleted)
 while IFS= read -r link; do
