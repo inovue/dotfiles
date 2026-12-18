@@ -15,6 +15,7 @@ login_shell = "/usr/bin/zsh"
 "apt:git" = "latest"
 "apt:curl" = "latest"
 "apt:unzip" = "latest"
+"apt:build-essential" = "latest" # Orca builds node-pty on some SSH hosts
 "apt:jq" = "latest"
 "apt:sqlite3" = "latest"
 "apt:shellcheck" = "latest"

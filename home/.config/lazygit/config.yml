@@ -1,0 +1,4 @@
+# Docs: https://github.com/jesseduffield/lazygit/blob/master/docs/Config.md
+gui:
+  nerdFontsVersion: "3" # file and branch icons (UDEV Gothic NF)
+  showIcons: true

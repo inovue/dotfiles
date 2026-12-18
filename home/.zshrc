@@ -15,7 +15,7 @@ fi
 # ----------------------------------------
 # History (zsh saves nothing unless HISTFILE/SAVEHIST are set)
 # ----------------------------------------
-HISTFILE="$HOME/.zsh_history"
+HISTFILE="${HISTFILE:-$HOME/.zsh_history}" # keep a per-workspace file if Orca set one
 HISTSIZE=100000
 SAVEHIST=100000
 setopt share_history hist_ignore_all_dups hist_reduce_blanks
@@ -34,9 +34,21 @@ zshaddhistory() {
 # ----------------------------------------
 alias cat="bat --style=plain --paging=never"
 
-alias ls="ls --color=auto"
-alias ll="ls -lh"
-alias la="ls -lAh"
+# eza: Nerd Font icons, git status, folders first
+alias ls="eza --icons=auto --group-directories-first"
+alias ll="eza -l --icons=auto --group-directories-first --git --time-style=relative --no-user"
+alias la="ll -a"
+alias lt="eza --tree --level=2 --icons=auto --git-ignore"
+
+# yazi: `y` browses files (images preview in Orca) and cds to where you quit.
+y() {
+  local tmp cwd
+  tmp="$(mktemp -t yazi-cwd.XXXXXX)"
+  yazi "$@" --cwd-file="$tmp"
+  cwd="$(<"$tmp")"
+  [[ -n "$cwd" && "$cwd" != "$PWD" ]] && builtin cd -- "$cwd"
+  rm -f -- "$tmp"
+}
 
 if command -v lazygit >/dev/null 2>&1; then
   alias lg="lazygit"
@@ -66,10 +78,10 @@ zstyle ':completion:*' menu no                    # fzf-tab draws the menu
 
 # fzf-tab: preview what Tab is about to pick. < and > switch groups.
 zstyle ':fzf-tab:*' switch-group '<' '>'
-zstyle ':fzf-tab:complete:(cat|bat|less|head|tail|vi|vim|nvim|code|cp|mv|rm|ls|ll|la|source|.):*' fzf-preview \
-  '[[ -d $realpath ]] && ls -1 --color=always -- $realpath
+zstyle ':fzf-tab:complete:(cat|bat|less|head|tail|vi|vim|nvim|code|cp|mv|rm|ls|ll|la|lt|eza|source|.):*' fzf-preview \
+  '[[ -d $realpath ]] && eza -1 --icons=always --color=always --group-directories-first -- $realpath
    [[ -f $realpath ]] && bat --color=always --style=numbers --line-range=:200 -- $realpath 2>/dev/null'
-zstyle ':fzf-tab:complete:(cd|__zoxide_z):*' fzf-preview 'ls -1 --color=always -- $realpath'
+zstyle ':fzf-tab:complete:(cd|__zoxide_z):*' fzf-preview 'eza -1 --icons=always --color=always --group-directories-first -- $realpath'
 
 # fzf (Ctrl+R history, Ctrl+T files, Alt+C directories). fd skips .gitignore'd files.
 export FZF_DEFAULT_OPTS='--height=50% --layout=reverse --border=rounded --info=inline-right'
@@ -77,7 +89,7 @@ export FZF_CTRL_R_OPTS="--preview='echo {2..}' --preview-window=down:3:wrap:hidd
 export FZF_CTRL_T_COMMAND='fd --type f --hidden --exclude .git'
 export FZF_ALT_C_COMMAND='fd --type d --hidden --exclude .git'
 export FZF_CTRL_T_OPTS="--preview='bat --color=always --style=numbers --line-range=:200 -- {} 2>/dev/null'"
-export FZF_ALT_C_OPTS="--preview='ls -1 --color=always -- {}'"
+export FZF_ALT_C_OPTS="--preview='eza -1 --icons=always --color=always --group-directories-first -- {}'"
 
 ZSH_AUTOSUGGEST_STRATEGY=(history completion) # suggest from history, then completions
 

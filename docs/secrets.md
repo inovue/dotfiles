@@ -48,3 +48,4 @@ fnox exec -- true                                # 全キーが揃っている�
 - だから強い鍵（本番 DB、決済、デプロイ）は **このマシンに置かない**。Fly secrets や GitHub Actions secrets に直接入れる。置くのは、プロバイダ側で利用上限を付けたキーだけにする。
 - 4 つのエージェントすべてに、`~/.config/dotfiles/` の読み取りと、`bws secret|run|project`、`fnox get|export|env` を禁止している。Claude Code は `merge/.claude/settings.json`、OpenCode は `merge/.config/opencode/opencode.json`、Antigravity は `merge/.gemini/antigravity-cli/settings.json`、Codex は `home/.codex/rules/dotfiles.rules`（Codex のルールはコマンドだけが対象で、ファイルの読み取りは止められない）。`./doctor.sh` の「Agents」で確認できる。
 - 信頼しきれない作業には [`fnox proxy run --sandbox`](https://fnox.jdx.dev/guide/proxy) がある。エージェントには偽のキーだけを渡せる（未設定）。
+- Orca の「Secrets & environment」に API キーを入れない。そこに入れた値は環境変数としてエージェントにも渡り、エージェントに値を見せないという方針が崩れる。

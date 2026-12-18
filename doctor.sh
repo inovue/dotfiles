@@ -47,6 +47,8 @@ bin_of() { # mise tool name -> the command it provides
     github-cli) echo gh ;;
     opentofu) echo tofu ;;
     ripgrep) echo rg ;;
+    tealdeer) echo tldr ;;
+    difftastic) echo difft ;;
     bitwarden-secrets-manager) echo bws ;;
     *:*/*) echo "${1##*/}" ;;
     *:*) echo "${1#*:}" ;;

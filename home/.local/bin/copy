@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# copy: put stdin (or the arguments) on the clipboard of the computer in front of you,
+# also from an SSH host. Uses OSC 52, which Orca and Windows Terminal accept.
+#   git diff | copy      copy pwd
+set -euo pipefail
+if [[ $# -gt 0 ]]; then data="$*"; else data="$(cat)"; fi
+b64="$(printf '%s' "$data" | base64 | tr -d '\n')"
+seq=$'\e]52;c;'"$b64"$'\a'
+[[ -n "${TMUX:-}" ]] && seq=$'\ePtmux;\e'"$seq"$'\e\\' # tmux passes it through when wrapped
+if ! { printf '%s' "$seq" >/dev/tty; } 2>/dev/null; then
+  echo "copy: no terminal to send the clipboard to" >&2
+  exit 1
+fi
+echo "copy: ${#data} characters" >&2

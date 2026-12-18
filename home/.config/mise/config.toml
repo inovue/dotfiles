@@ -11,6 +11,10 @@ sheldon = "0.8.6"
 herdr = "0.9.5"
 fzf = "0.76.0"
 carapace = "1.8.6" # completions for 1000+ commands
+eza = "0.23.5" # ls with icons and git status
+yazi = "26.9.1" # file manager with image previews (`y`)
+btop = "1.4.8" # system monitor
+tealdeer = "1.9.1" # tldr: short examples for a command
 # web development
 node = "26.15.0"
 pnpm = "12.29.0"
@@ -21,6 +25,10 @@ ripgrep = "16.0.0" # rg
 fd = "10.5.2"
 bat = "0.27.0"
 delta = "0.24.0" # git pager
+difftastic = "0.72.0" # difft: diff by syntax
+sd = "1.1.0" # find and replace
+xh = "0.26.3" # HTTP client
+hyperfine = "2.0.0" # benchmark commands
 lazygit = "0.68.0"
 github-cli = "2.108.0"
 "github:ast-grep/ast-grep" = { version = "0.51.4", filter_bins = ["ast-grep"] } # GitHub build, ast-grep only: its `sg` alias would shadow /usr/bin/sg

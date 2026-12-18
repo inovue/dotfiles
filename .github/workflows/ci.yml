@@ -39,7 +39,7 @@ jobs:
       - name: tools start
         run: |
           export PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:$PATH"
-          for t in fnox node pnpm bun uv starship zoxide sheldon lazygit herdr fzf carapace rg fd bat delta cf flyctl tofu yq ast-grep runpodctl modal agent-browser codex opencode agy; do
+          for t in fnox node pnpm bun uv starship zoxide sheldon lazygit herdr fzf carapace eza yazi btop tldr rg fd bat delta difft sd xh hyperfine cf flyctl tofu yq ast-grep runpodctl modal agent-browser codex opencode agy; do
             echo "== $t"
             case "$t" in flyctl | tofu) "$t" version ;; *) "$t" --version ;; esac
           done

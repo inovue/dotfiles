@@ -60,3 +60,6 @@
 [credential "https://gist.github.com"]
 	helper =
 	helper = !"$HOME/.local/share/mise/shims/gh" auth git-credential
+
+[alias]
+	dft = -c diff.external=difft diff # diff by syntax (difftastic)
