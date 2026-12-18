@@ -46,6 +46,7 @@ bin_of() { # mise tool name -> the command it provides
   case "$1" in
     github-cli) echo gh ;;
     opentofu) echo tofu ;;
+    ripgrep) echo rg ;;
     bitwarden-secrets-manager) echo bws ;;
     *:*/*) echo "${1##*/}" ;;
     *:*) echo "${1#*:}" ;;
@@ -152,16 +153,11 @@ else
 fi
 
 chrome="$(find "$HOME/.agent-browser/browsers" -maxdepth 1 -name 'chrome-*' -printf '%f\n' 2>/dev/null | sort -V | tail -1)"
-missing=()
-[[ -n "$chrome" ]] || missing+=(Chrome)
-[[ -f "$HOME/.claude/skills/agent-browser/SKILL.md" ]] || missing+=("Claude skill")
-[[ -f "$HOME/.agents/skills/agent-browser/SKILL.md" ]] || missing+=("Codex/OpenCode skill")
-[[ -f "$HOME/.gemini/config/skills/agent-browser/SKILL.md" ]] || missing+=("Antigravity skill")
-if [[ ${#missing[@]} -eq 0 ]]; then
-  ui_row ok agent-browser "Chrome ${chrome#chrome-}  ·  skill for claude, codex, opencode, agy"
+if [[ -n "$chrome" ]]; then
+  ui_row ok Chrome "${chrome#chrome-}  ${D}for agent-browser${N}"
 else
-  ui_row fail agent-browser "${RED}missing: ${missing[*]}${N}"
-  fix fail "Install Chrome and the agent-browser skill" "./setup.sh agent-browser"
+  ui_row fail Chrome "missing"
+  fix fail "Install Chrome for agent-browser" "./setup.sh agent-browser"
 fi
 
 if ! command -v docker >/dev/null 2>&1; then
@@ -205,12 +201,6 @@ else
   fix fail "Link home/ into ~ (a real file in the way is reported, not replaced)" "./setup.sh link"
 fi
 
-if grep -q 'Bash(fnox get \*)' "$HOME/.claude/settings.json" 2>/dev/null; then
-  ui_row ok "Claude settings" "merge/.claude/settings.json is merged"
-else
-  ui_row fail "Claude settings" "${RED}secret deny rules missing${N}"
-  fix fail "Merge Claude settings" "./setup.sh link"
-fi
 
 email="$(git config --global --get user.email || true)"
 if [[ ! -e "$HOME/.gitconfig" ]]; then
@@ -222,6 +212,33 @@ elif [[ -z "$email" || "$email" == "$(id -un)@users.noreply.github.com" ]]; then
 else
   ui_row ok git "$(git config --global --get user.name) <$email>"
 fi
+
+# ---------------------------------------------------------------- agents
+ui_section "Agents" "home/.agents/ (instructions, skills) and their secret rules"
+
+# agent_row name command instructions rules-file rules-pattern skills-dir
+agent_row() {
+  local name="$1" cmd="$2" instr="$3" rules="$4" pattern="$5" skills="$6" missing=() s
+  if ! command -v "$cmd" >/dev/null 2>&1; then
+    ui_row fail "$name" "missing"
+    fix fail "Install the coding agents" "./setup.sh mise"
+    return
+  fi
+  [[ "$(readlink -f "$instr")" == "$ROOT/home/.agents/AGENTS.md" ]] || missing+=(instructions)
+  grep -qsF -- "$pattern" "$rules" || missing+=("secret rules")
+  for s in agent-browser japanese-web; do [[ -f "$skills/$s/SKILL.md" ]] || missing+=("$s skill"); done
+  if [[ ${#missing[@]} -eq 0 ]]; then
+    ui_row ok "$name" "instructions  ·  secret rules  ·  browser skills"
+  else
+    ui_row fail "$name" "${RED}missing: $(IFS=,; echo "${missing[*]}" | sed 's/,/, /g')${N}"
+    fix fail "Link agent instructions and merge their settings" "./setup.sh link"
+    [[ "${missing[*]}" == *agent-browser* ]] && fix fail "Install the agent-browser skill" "./setup.sh agent-browser"
+  fi
+}
+agent_row "Claude Code" claude "$HOME/.claude/CLAUDE.md" "$HOME/.claude/settings.json" 'Bash(fnox get *)' "$HOME/.claude/skills"
+agent_row Codex codex "$HOME/.codex/AGENTS.md" "$HOME/.codex/rules/dotfiles.rules" '"fnox", ["get"' "$HOME/.agents/skills"
+agent_row OpenCode opencode "$HOME/.config/opencode/AGENTS.md" "$HOME/.config/opencode/opencode.json" '"fnox get *"' "$HOME/.agents/skills"
+agent_row Antigravity agy "$HOME/.gemini/AGENTS.md" "$HOME/.gemini/antigravity-cli/settings.json" 'command(fnox get)' "$HOME/.gemini/config/skills"
 
 # ---------------------------------------------------------------- secrets
 ui_section "Secrets" "Bitwarden SM via fnox (docs/secrets.md)"

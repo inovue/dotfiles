@@ -39,7 +39,7 @@ jobs:
       - name: tools start
         run: |
           export PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:$PATH"
-          for t in fnox node pnpm bun uv starship zoxide sheldon lazygit herdr cf flyctl tofu yq ast-grep runpodctl modal agent-browser codex opencode agy; do
+          for t in fnox node pnpm bun uv starship zoxide sheldon lazygit herdr fzf carapace rg fd bat delta cf flyctl tofu yq ast-grep runpodctl modal agent-browser codex opencode agy; do
             echo "== $t"
             case "$t" in flyctl | tofu) "$t" version ;; *) "$t" --version ;; esac
           done
@@ -71,3 +71,11 @@ jobs:
           out="$(script -qec "zsh -i -c exit" /dev/null | tr -d '\r')"
           [ -z "$out" ] || { echo "zsh printed on start:"; echo "$out"; exit 1; }
           script -qec "zsh -i -c 'print \${_comps[gh]} \$(bindkey \"^I\")'" /dev/null | grep -q '_carapace_completer.*fzf-tab-complete'
+      - name: agents get the secret rules
+        run: |
+          export PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:$PATH"
+          agents="$(./doctor.sh | sed -n '/^ Agents/,/^ Secrets/p' || true)" # doctor fails here for logins, docker group
+          echo "$agents"
+          [ "$(grep -cE '✓ (Codex|OpenCode|Antigravity) ' <<<"$agents")" = 3 ] # CI does not install Claude Code
+          codex execpolicy check --rules ~/.codex/rules/dotfiles.rules -- fnox get FAL_KEY | jq -e '.decision == "forbidden"'
+          codex execpolicy check --rules ~/.codex/rules/dotfiles.rules -- fnox exec --only FAL_KEY -- true | jq -e '.decision == null'

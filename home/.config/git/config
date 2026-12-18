@@ -19,18 +19,38 @@
 [merge]
 	conflictStyle = zdiff3
 
+[branch]
+	sort = -committerdate # recent branches first
+
+[tag]
+	sort = version:refname # v1.10 after v1.9
+
+[column]
+	ui = auto # branch and tag lists in columns (terminals only)
+
+[commit]
+	verbose = true # show the diff in the commit message editor
+
+[rebase]
+	autoSquash = true # apply fixup! commits
+	autoStash = true
+	updateRefs = true # move stacked branches along
+
 [diff]
 	colorMoved = default
 	algorithm = histogram
+	mnemonicPrefix = true # i/ w/ c/ instead of a/ b/
 
 [push]
 	autoSetupRemote = true
+	followTags = true
 
 [fetch]
 	prune = true
 
 [rerere]
 	enabled = true
+	autoUpdate = true
 
 # Same as `gh auth setup-git`, but through the shim: gh would write the path of
 # one installed version, which breaks when that version is removed.

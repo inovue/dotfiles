@@ -1,0 +1,13 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permissions": [
+    { "action": "shell", "resource": "bws secret *", "effect": "deny" },
+    { "action": "shell", "resource": "bws run *", "effect": "deny" },
+    { "action": "shell", "resource": "bws project *", "effect": "deny" },
+    { "action": "shell", "resource": "fnox get *", "effect": "deny" },
+    { "action": "shell", "resource": "fnox export *", "effect": "deny" },
+    { "action": "shell", "resource": "fnox env *", "effect": "deny" },
+    { "action": "read", "resource": "~/.config/dotfiles/*", "effect": "deny" },
+    { "action": "edit", "resource": "~/.config/dotfiles/*", "effect": "deny" }
+  ]
+}

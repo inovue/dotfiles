@@ -44,7 +44,8 @@ docs/        setup / secrets / herdr
 | --- | --- | --- |
 | 設定を変える | `home/` の中のファイル | 不要（新規ファイルは `./setup.sh link`） |
 | ツールを追加、更新する | `home/.config/mise/config.toml` | `./setup.sh mise` |
-| Claude の権限、フック | `merge/.claude/settings.json` | `./setup.sh link` |
+| エージェント共通の指示 | `home/.agents/AGENTS.md` | 不要 |
+| エージェントの権限 | `merge/` の各設定、Codex は `home/.codex/rules/` | `./setup.sh link` |
 | 使わなくなった物を消す | — | `./setup.sh cleanup`（一覧）→ `--apply` |
 
 詳細: [docs/setup.md](docs/setup.md) · [docs/secrets.md](docs/secrets.md) · [docs/herdr.md](docs/herdr.md)

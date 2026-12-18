@@ -8,6 +8,7 @@ it names and leaves everything else alone:
   - objects merge recursively
   - lists become a union (fragment items appended when not already present)
   - other values from the fragment win
+  - "${HOME}" inside fragment strings becomes this machine's home directory
 
 Prints CHANGED or UNCHANGED. Usage: json_merge.py TARGET FRAGMENT
 """
@@ -28,10 +29,20 @@ def merge(dst, src):
     return src
 
 
+def expand_home(value):
+    if isinstance(value, str):
+        return value.replace("${HOME}", os.path.expanduser("~"))
+    if isinstance(value, list):
+        return [expand_home(v) for v in value]
+    if isinstance(value, dict):
+        return {k: expand_home(v) for k, v in value.items()}
+    return value
+
+
 def main() -> int:
     target, fragment = sys.argv[1], sys.argv[2]
     with open(fragment, encoding="utf-8") as f:
-        src = json.load(f)
+        src = expand_home(json.load(f))
     try:
         with open(target, encoding="utf-8") as f:
             dst = json.load(f)

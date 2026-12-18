@@ -50,7 +50,8 @@ for p in hunkdiff wrangler; do
 done
 
 # apt packages
-for p in glow trzsz btop eza libvips-tools postgresql-client; do
+# fzf, bat, fd-find, ripgrep, git-delta: mise provides newer ones under their real names.
+for p in glow trzsz btop eza libvips-tools postgresql-client fzf bat fd-find ripgrep git-delta; do
   if [[ "$(dpkg-query -W -f='${db:Status-Status}' "$p" 2>/dev/null || true)" == installed ]]; then
     run sudo apt-get remove -y "$p"
   fi

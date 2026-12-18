@@ -17,6 +17,10 @@ pnpm = "12.29.0"
 bun = "1.4.5"
 uv = "0.13.17"
 yq = "4.55.1"
+ripgrep = "16.0.0" # rg
+fd = "10.5.2"
+bat = "0.27.0"
+delta = "0.24.0" # git pager
 lazygit = "0.68.0"
 github-cli = "2.108.0"
 "github:ast-grep/ast-grep" = { version = "0.51.4", filter_bins = ["ast-grep"] } # GitHub build, ast-grep only: its `sg` alias would shadow /usr/bin/sg

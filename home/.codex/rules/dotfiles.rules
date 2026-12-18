@@ -1,0 +1,16 @@
+# Secret hygiene for Codex (docs/secrets.md); same rules as merge/.claude/settings.json.
+# Codex writes its own approvals to default.rules, so these live in a file of their own.
+prefix_rule(
+    pattern = ["bws", ["secret", "run", "project"]],
+    decision = "forbidden",
+    justification = "Secrets reach commands through `fnox exec --only KEY -- cmd`, never bws.",
+    match = ["bws secret list", "bws run -- env"],
+    not_match = ["bws --version"],
+)
+prefix_rule(
+    pattern = ["fnox", ["get", "export", "env"]],
+    decision = "forbidden",
+    justification = "Use `fnox exec --only KEY -- cmd`; never print secret values.",
+    match = ["fnox get FAL_KEY", "fnox export"],
+    not_match = ["fnox exec --only FAL_KEY -- true"],
+)

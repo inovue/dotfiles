@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "deny": [
+      "command(bws secret)",
+      "command(bws run)",
+      "command(bws project)",
+      "command(fnox get)",
+      "command(fnox export)",
+      "command(fnox env)",
+      "read_file(${HOME}/.config/dotfiles)"
+    ]
+  }
+}

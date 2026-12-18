@@ -32,14 +32,7 @@ zshaddhistory() {
 # ----------------------------------------
 # Modern CLI Aliases (interactive humans only)
 # ----------------------------------------
-if command -v batcat >/dev/null 2>&1; then
-  alias cat="batcat --style=plain"
-  alias bat="batcat"
-fi
-
-if command -v fdfind >/dev/null 2>&1; then
-  alias fd="fdfind"
-fi
+alias cat="bat --style=plain --paging=never"
 
 alias ls="ls --color=auto"
 alias ll="ls -lh"
@@ -73,19 +66,17 @@ zstyle ':completion:*' menu no                    # fzf-tab draws the menu
 
 # fzf-tab: preview what Tab is about to pick. < and > switch groups.
 zstyle ':fzf-tab:*' switch-group '<' '>'
-zstyle ':fzf-tab:complete:(cat|batcat|bat|less|head|tail|vi|vim|nvim|code|cp|mv|rm|ls|ll|la|source|.):*' fzf-preview \
+zstyle ':fzf-tab:complete:(cat|bat|less|head|tail|vi|vim|nvim|code|cp|mv|rm|ls|ll|la|source|.):*' fzf-preview \
   '[[ -d $realpath ]] && ls -1 --color=always -- $realpath
-   [[ -f $realpath ]] && batcat --color=always --style=numbers --line-range=:200 -- $realpath 2>/dev/null'
+   [[ -f $realpath ]] && bat --color=always --style=numbers --line-range=:200 -- $realpath 2>/dev/null'
 zstyle ':fzf-tab:complete:(cd|__zoxide_z):*' fzf-preview 'ls -1 --color=always -- $realpath'
 
 # fzf (Ctrl+R history, Ctrl+T files, Alt+C directories). fd skips .gitignore'd files.
 export FZF_DEFAULT_OPTS='--height=50% --layout=reverse --border=rounded --info=inline-right'
 export FZF_CTRL_R_OPTS="--preview='echo {2..}' --preview-window=down:3:wrap:hidden --bind='?:toggle-preview'"
-if command -v fdfind >/dev/null 2>&1; then
-  export FZF_CTRL_T_COMMAND='fdfind --type f --hidden --exclude .git'
-  export FZF_ALT_C_COMMAND='fdfind --type d --hidden --exclude .git'
-fi
-export FZF_CTRL_T_OPTS="--preview='batcat --color=always --style=numbers --line-range=:200 -- {} 2>/dev/null'"
+export FZF_CTRL_T_COMMAND='fd --type f --hidden --exclude .git'
+export FZF_ALT_C_COMMAND='fd --type d --hidden --exclude .git'
+export FZF_CTRL_T_OPTS="--preview='bat --color=always --style=numbers --line-range=:200 -- {} 2>/dev/null'"
 export FZF_ALT_C_OPTS="--preview='ls -1 --color=always -- {}'"
 
 ZSH_AUTOSUGGEST_STRATEGY=(history completion) # suggest from history, then completions
