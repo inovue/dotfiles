@@ -1,4 +1,12 @@
 # Never commit secrets
 *.env
+.env.*
 *.pem
 *.key
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# OS / editor
+.DS_Store
