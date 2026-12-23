@@ -13,6 +13,7 @@ fzf = "0.76.0"
 carapace = "1.8.6" # completions for 1000+ commands
 eza = "0.23.5" # ls with icons and git status
 yazi = "26.9.1" # file manager with image previews (`y`)
+glow = "3.1.0" # markdown viewer (also used by yazi)
 btop = "1.4.8" # system monitor
 tealdeer = "1.9.1" # tldr: short examples for a command
 # web development
