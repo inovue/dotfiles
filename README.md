@@ -56,4 +56,4 @@ exec zsh
 | ツールを最新にする | — | `./setup.sh update`。差分を確認してコミット |
 | 使わなくなった物を消す | — | `./setup.sh cleanup`（一覧）→ `--apply` |
 
-詳しく: [仕組みと手順](docs/setup.md) · [API キー](docs/secrets.md) · [herdr](docs/herdr.md) · エージェント向けの規則は [AGENTS.md](AGENTS.md)
+詳しく: [仕組みと手順](docs/setup.md) · [API キー](docs/secrets.md) · [yazi](docs/yazi.md) · [herdr](docs/herdr.md) · エージェント向けの規則は [AGENTS.md](AGENTS.md)
