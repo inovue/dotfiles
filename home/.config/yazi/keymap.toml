@@ -1,14 +1,14 @@
 [[mgr.prepend_keymap]]
 on = "<C-p>"
-run = 'shell "sh ~/.config/yazi/find.sh" --block'
+run = "plugin find"
 desc = "Find any file in ~ (includes hidden)"
 
 [[mgr.prepend_keymap]]
 on = "S"
-run = 'shell "sh ~/.config/yazi/find.sh --content ." --block'
+run = "plugin find -- --content ."
 desc = "Search file contents in current dir (fzf + rg)"
 
 [[mgr.prepend_keymap]]
 on = [ "g", "s" ]
-run = 'shell "sh ~/.config/yazi/find.sh --content ~" --block'
+run = "plugin find -- --content ~"
 desc = "Search file contents in ~ (includes hidden)"

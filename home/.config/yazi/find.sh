@@ -3,6 +3,11 @@ set -eu
 
 if [ "${1:-}" = "--content" ]; then
   root="${2:-$HOME}"
+  case "$root" in
+    [\~]) root="$HOME" ;;
+    [\~]/*) root="$HOME/${root#*/}" ;;
+    ".") root="$PWD" ;;
+  esac
   rg_cmd='rg --hidden --follow --line-number --no-heading --color=always --smart-case --glob "!.git" --glob "!node_modules" --glob "!.cache" --glob "!.local/share" --glob "!.npm" --glob "!.bun" --glob "!.venv" --glob "!__pycache__" --glob "!.mozilla" --glob "!.config/google-chrome" --glob "!.config/chromium"'
   line=$(
     fzf --height=100% --ansi --disabled --layout=reverse --delimiter=: \
@@ -27,4 +32,4 @@ else
   ) || exit 0
 fi
 
-[ -n "$sel" ] && ya emit reveal "$sel"
+[ -n "$sel" ] && printf '%s\n' "$sel"

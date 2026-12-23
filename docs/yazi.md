@@ -6,12 +6,14 @@
 
 | パス | 内容 |
 | --- | --- |
-| `home/.config/yazi/yazi.toml` | `*.md` のプレビュー設定（`piper` + `glow`） |
+| `home/.config/yazi/yazi.toml` | レイアウト（`ratio = [0, 1, 4]`）と `*.md` プレビュー設定（`piper` + `md-preview.py`） |
+| `home/.config/yazi/md-preview.py` | ```` ```mermaid ```` を `mermaid-ascii` でローカル変換して `glow` に渡す（失敗時は原文のまま） |
 | `home/.config/yazi/keymap.toml` | 追加キーバインド（`Ctrl+P` / `S` / `g` → `s`） |
-| `home/.config/yazi/find.sh` | `$HOME` 横断検索（ファイル名・中身） |
+| `home/.config/yazi/find.sh` | `$HOME` / 現在フォルダ横断検索（ファイル名・中身） |
+| `home/.config/yazi/plugins/find.yazi/` | `find.sh` を呼び出して `ya.emit("reveal", ...)` で遷移 |
 | `home/.config/yazi/package.toml` | `piper.yazi` のバージョン固定 |
 | `home/.config/yazi/plugins/piper.yazi/` | `piper.yazi` 本体 |
-| `home/.config/mise/config.toml` | `yazi` と `glow` のバージョン |
+| `home/.config/mise/config.toml` | `yazi` / `glow` / `mermaid-ascii` のバージョン |
 
 ## 検索・移動キー
 
