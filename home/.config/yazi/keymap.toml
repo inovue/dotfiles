@@ -2,3 +2,13 @@
 on = "<C-p>"
 run = 'shell "sh ~/.config/yazi/find.sh" --block'
 desc = "Find any file in ~ (includes hidden)"
+
+[[mgr.prepend_keymap]]
+on = "S"
+run = 'shell "sh ~/.config/yazi/find.sh --content ." --block'
+desc = "Search file contents in current dir (fzf + rg)"
+
+[[mgr.prepend_keymap]]
+on = [ "g", "s" ]
+run = 'shell "sh ~/.config/yazi/find.sh --content ~" --block'
+desc = "Search file contents in ~ (includes hidden)"
