@@ -6,7 +6,7 @@ export ROOT
 
 # Order matters: `update` bumps the pinned versions to the newest releases, and
 # `mise` provides the packages and tools the rest use.
-STEPS=(update mise link docker claude agent-browser genmedia git secrets)
+STEPS=(update mise link docker claude opencode agent-browser genmedia git secrets)
 
 # step  what it does   (also the --help text)
 STEP_INFO="\
@@ -15,6 +15,7 @@ mise           apt packages, config links, login shell, pinned tools
 link           only re-link home/ and re-merge merge/ (after editing configs)
 docker         Docker Engine (skipped when Docker Desktop provides it)
 claude         Claude Code
+opencode       OpenCode
 agent-browser  Chrome, and the agent-browser skill for every coding agent
 genmedia       fal.ai CLI
 git            git name and private email (asks), gh-workspace
@@ -40,7 +41,7 @@ esac
 
 # Read tool versions from the repo even before home/ is linked.
 export MISE_GLOBAL_CONFIG_FILE="$ROOT/home/.config/mise/config.toml"
-export PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:$PATH"
+export PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:$HOME/.opencode/bin:$PATH"
 
 # Without this file, `git config --global` and `gh auth login` would write into
 # ~/.config/git/config, which is a link into this repo.

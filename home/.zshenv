@@ -7,6 +7,7 @@ path=(
   $HOME/.local/share/dotfiles/shims   # secret-injecting wrappers; must stay first
   $HOME/.local/share/mise/shims     # every tool in ~/.config/mise/config.toml
   $HOME/.local/bin
+  $HOME/.opencode/bin
   $PNPM_HOME/bin
   $path
 )

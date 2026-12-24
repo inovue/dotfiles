@@ -49,6 +49,7 @@ bin_of() { # mise tool name -> the command it provides
     ripgrep) echo rg ;;
     tealdeer) echo tldr ;;
     difftastic) echo difft ;;
+    gemini-cli) echo gemini ;;
     bitwarden-secrets-manager) echo bws ;;
     *:*/*) echo "${1##*/}" ;;
     *:*) echo "${1#*:}" ;;
@@ -137,6 +138,13 @@ if v="$(claude --version 2>/dev/null)"; then
 else
   ui_row fail claude "missing"
   fix fail "Install Claude Code" "./setup.sh claude"
+fi
+
+if v="$(opencode --version 2>/dev/null)"; then
+  ui_row ok opencode "${v#opencode }  ${D}updates itself${N}"
+else
+  ui_row fail opencode "missing"
+  fix fail "Install OpenCode" "./setup.sh opencode"
 fi
 
 if v="$("$HOME/.genmedia/bin/genmedia" --version 2>/dev/null)"; then
