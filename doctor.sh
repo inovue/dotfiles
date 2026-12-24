@@ -49,7 +49,6 @@ bin_of() { # mise tool name -> the command it provides
     ripgrep) echo rg ;;
     tealdeer) echo tldr ;;
     difftastic) echo difft ;;
-    gemini-cli) echo gemini ;;
     bitwarden-secrets-manager) echo bws ;;
     *:*/*) echo "${1##*/}" ;;
     *:*) echo "${1#*:}" ;;

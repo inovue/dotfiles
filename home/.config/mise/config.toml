@@ -42,7 +42,6 @@ opentofu = "1.13.13"
 "github:runpod/runpodctl" = { version = "3.2.0", bin = "runpodctl", platforms = { linux-x64 = { asset_pattern = "runpodctl-linux-amd64" }, linux-arm64 = { asset_pattern = "runpodctl-linux-arm64" } } }
 # coding agents (Claude Code and OpenCode update themselves: setup.d/claude.sh, setup.d/opencode.sh)
 codex = "0.180.0"
-gemini-cli = "0.74.1" # gemini
 agy = "1.6.2" # Antigravity CLI
 # agent helpers
 agent-browser = "0.45.1"

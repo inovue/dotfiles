@@ -270,15 +270,6 @@ checksum = "sha256:7eb7b8db41cd3d996979cc816e79221613aa841ab895943b4156fca44177d
 url = "https://github.com/junegunn/fzf/releases/download/v0.76.0/fzf-0.76.0-linux_amd64.tar.gz"
 url_api = "https://api.github.com/repos/junegunn/fzf/releases/assets/879721166"
 
-[[tools.gemini-cli]]
-version = "0.74.1"
-aube = { path = "locks/gemini-cli/0.74.1~2b855d49", digest = "sha256:cde76429d9a0444a5e3df69273ce97d8be308afaa4ef66111f9367015be5b094" }
-backend = "npm:@google/gemini-cli"
-specifiers = ["0.74.1"]
-
-[tools.gemini-cli.options]
-allow_builds = '["@github/keytar", "node-pty"]'
-
 [[tools.github-cli]]
 version = "2.108.0"
 backend = "aqua:cli/cli"
